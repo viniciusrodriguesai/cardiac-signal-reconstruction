@@ -75,6 +75,27 @@ coincidiu com a matriz acima, calculada na Etapa 1.
 
 ## Imagens e curvas: planejado para as Etapas 4–7
 
+### Critérios da Etapa 4
+
+Na Figure1.png íntegra, exigir três detecções em ordem Normal, Still e VSD,
+caixas válidas e verticalmente disjuntas, recortes idênticos às fatias RGB e
+igualdade entre duas chamadas. Anotar as caixas de referência pela imagem
+original e pela transição entre painel e margem branca, antes de comparar com
+a implementação. Incluir a régua temporal e excluir os rótulos externos (a),
+(b), (c) e a legenda geral.
+
+Para cada caixa, exigir IoU ≥ 0,99, cobertura da referência ≥ 99% e erro
+absoluto de até 2 pixels em cada borda. A tolerância cobre a transição
+antialiasada junto ao branco. Conferir visualmente o traçado inteiro, os
+extremos, as escalas e as duas marcações temporais extremas em cada recorte.
+Registrar detecções ausentes/indevidas e tempos mínimo, mediano e máximo em
+30 chamadas sobre a matriz em memória, com uma chamada inicial de aquecimento.
+Tempo é uma medida descritiva, sem limite de aceitação.
+
+Em sintéticos de geometria conhecida, exigir detecção exata e rejeição de
+entradas inválidas, vazias, com menos ou mais de três gráficos. Testar também
+margens brancas assimétricas, deslocamentos e redimensionamentos moderados.
+
 | Caso | Procedimento previsto | Critério / evidência |
 |---|---|---|
 | V01 Três regiões | Figure1.png e versões sintéticas com três quadros | exatamente três ROIs, ordem correta, sem recortes manuais no pipeline |
