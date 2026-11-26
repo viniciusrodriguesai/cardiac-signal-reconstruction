@@ -390,17 +390,40 @@ listou apenas os `.gitkeep` nessas pastas.
 | Hash | Mensagem | Arquivo e justificativa | Resultado |
 |---|---|---|---|
 | `fd4e83c220a065ef85079dcc2f0ebf3adda3298c` | `feat: implement spatial two-dimensional correlation` | `src/correlation.py`. Introduz a função utilizável, seu contrato e a implementação espacial. | Verificações manuais e compilação com retorno 0. Push `fa7e1c5..fd4e83c main -> main` e árvore limpa. |
+| `6457379f16d705f6b96741ed6fe1fe93afe246ec` | `docs: explain and verify the correlation implementation` | `docs/development_reports/02_correlation.md`. Registra teoria, implementação, oráculos, resultados e defesa. | Arquivo novo lido e revisado. Push `fd4e83c..6457379 main -> main` e árvore limpa. |
+| `59974b8ad1bc220f80d24f391a94cde165688b7b` | `docs: show how to run the implemented correlation` | `README.md`. Atualiza estado e oferece um comando reproduzível para o operador. | Exemplo conferido no ambiente virtual. Push `6457379..59974b8 main -> main` e árvore limpa. |
+| `54c77b660e34af43ffb4d27ea01ec3649913fec0` | `docs: record the correlation requirements implemented` | `docs/requirements.md`. Registra R01–R03, as decisões D01–D02 e a pendência R04. | Rastreabilidade e diff revisados. Push `59974b8..54c77b6 main -> main` e árvore limpa. |
+| `b2a2da26ff1d8d4b85cba26fb20c251c79bb523a` | `docs: mark correlation implementation stage complete` | `docs/implementation_plan.md`. Registra a conclusão da Etapa 2 e as decisões restantes. | Estado e diff revisados. Push `54c77b6..b2a2da2 main -> main` e árvore limpa. |
+| `527ee8b1971a20baa168110deeceb89070db136c` | `docs: record preliminary correlation validation coverage` | `docs/validation_plan.md`. Atualiza a cobertura com base nas execuções e mantém a referência da suíte formal. | Casos confrontados com a saída e o relatório. Push `b2a2da2..527ee8b main -> main` e árvore limpa. |
+| `dade230762321e8aa6e788491ec1cf828eedd7aa` | `docs: identify correlation in the source package` | `src/__init__.py`. Atualiza a identificação do pacote para indicar onde a correlação está disponível. | Importação e chamada de uma posição retornaram código 0. Push `527ee8b..dade230 main -> main` e árvore limpa. |
+| `c841cb419182b9d65ca567e6541d922c9a829a37` | `docs: clarify the reserved pipeline entry point` | `main.py`. Atualiza a docstring para explicar o ponto de entrada e o uso direto da correlação. | Execução do arquivo com retorno 0 e sem saída. Push `dade230..c841cb4 main -> main` e árvore limpa. |
 
-O fluxo do commit incluiu, nesta ordem, `git status --short`, `git diff`,
-`git diff --check`, `git add -- src/correlation.py`,
-`git diff --cached`, `git diff --cached --check`,
-`git commit -m "feat: implement spatial two-dimensional correlation"`,
+Para cada alteração, executaram-se, na ordem, `git status --short`,
+`git --no-pager diff`, `git diff --check`, staging seletivo com
+`git add -- <arquivo>`, `git --no-pager diff --cached`,
+`git diff --cached --check`, `git commit -m "<mensagem da tabela>"`,
 `git push`, `git status` e `git log -1 --format='%H %s'`.
-A validação antecedeu o commit. A função, o contrato e a explicação junto
-ao código formam uma alteração utilizável, sem etapa de interface fictícia.
-O relatório registra os commits anteriores à sua consolidação. O hash
-final do próprio relatório e o resultado do push correspondente ficam no
-encerramento da sessão.
+Antes do staging, conferiu-se o índice com `git diff --cached --name-only`
+e identificou-se o relatório novo com `git ls-files --others --exclude-standard -- <arquivo>`.
+O conteúdo completo desse arquivo foi lido com `Get-Content -Raw -Encoding UTF8`.
+A função, o contrato e os comentários entraram juntos no commit de código,
+com a validação preliminar executada antes dele.
+
+Antes desta consolidação, `git diff --check fa7e1c5..HEAD` retornou código 0,
+`git status --short --branch` mostrou árvore limpa, e `git ls-remote --heads origin main`
+confirmou o mesmo HEAD local `c841cb419182b9d65ca567e6541d922c9a829a37`.
+Todos os oito pushes da tabela retornaram código 0 após seus respectivos
+commits. O hash desta consolidação e seu push são registrados na mensagem
+de encerramento para evitar autorreferência.
+
+Na mesma revisão, um comando Python pela `.venv` extraiu e reexecutou o
+trecho do Anexo A, com os mesmos resultados. A verificação por AST confirmou
+quatro laços aninhados e ausência de chamadas às rotinas proibidas
+inspecionadas. Os links locais dos cinco documentos foram conferidos.
+Também se confrontaram os sete SHA-256 do inventário do Relatório 01 com os
+arquivos locais e todos coincidiram. `git check-ignore -v` listou as regras
+aplicadas aos sete caminhos e `git ls-files data docs/references outputs`
+listou somente os marcadores `.gitkeep`.
 
 ## 8. Preparação para a apresentação
 
