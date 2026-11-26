@@ -85,3 +85,16 @@ def test_rejects_empty_or_non_rgb_images(shape):
 def test_rejects_invalid_image_types(image):
     with pytest.raises(TypeError, match="uint8"):
         segment_graphs(image)
+
+
+@pytest.mark.parametrize("count", [0, 1, 2, 4])
+def test_rejects_wrong_panel_counts(count):
+    boxes = (*SYNTHETIC_BOXES, (18, 207, 150, 260))
+    with pytest.raises(ValueError, match=f"encontrados {count} candidatos"):
+        segment_graphs(_draw_panels(boxes[:count]))
+
+
+def test_rejects_ambiguous_vertical_order():
+    boxes = ((6, 9, 77, 51), (87, 31, 158, 73), (21, 121, 110, 165))
+    with pytest.raises(ValueError, match="sobreposição vertical"):
+        segment_graphs(_draw_panels(boxes))
