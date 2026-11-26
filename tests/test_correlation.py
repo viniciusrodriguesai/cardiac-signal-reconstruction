@@ -62,3 +62,14 @@ def test_centro_bordas_e_cantos_de_imagem_constante():
 
     assert resposta.shape == imagem.shape
     np.testing.assert_array_equal(resposta, esperado)
+
+
+def test_orientacao_e_ancora_da_mascara_2x2():
+    imagem = [[1, 2], [3, 4]]
+    mascara = [[1, 2], [3, 4]]
+    # O último pixel dá 1*1 + 2*2 + 3*3 + 4*4 = 30. Inverter daria 20.
+    esperado = [[4, 11], [14, 30]]
+
+    resposta = correlate2d(imagem, mascara)
+
+    np.testing.assert_array_equal(resposta, esperado)
