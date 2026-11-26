@@ -289,7 +289,44 @@ Na demonstração, mostrar a diferença entre o painel completo e a área intern
 de plotagem, acompanhar uma coluna azul da máscara até o critério de cobertura,
 explicar a conectividade e converter uma coordenada local para a figura.
 
-## 8. Estado da entrega
+## 8. Histórico Git e publicação
+
+A sessão começou em `84b26fe0aeb484cba370a14ed14b2d9f0180f47f`, com
+58 commits, `main` limpa e em sincronia com `origin/main`. A privacidade
+foi conferida por `gh repo view --json visibility,nameWithOwner`.
+
+Cada alteração passou por `git status --short`, `git diff`, leitura integral
+de arquivo novo quando aplicável, `git add -- <arquivo>`, `git diff --cached`,
+`git diff --cached --check`, `git commit -m "<mensagem>"`, `git push` e
+`git status`. Todos os pushes da tabela retornaram código 0 e mostraram a
+atualização de `main`. A auditoria de fechamento inclui `git status`,
+`git log --oneline -30`, `git remote -v`, `git branch -vv`,
+`git rev-parse HEAD` e `git ls-remote --heads origin`.
+
+| Hash | Mensagem | Arquivo | Alteração e verificação | Código do push |
+|---|---|---|---|---:|
+| `976032ac397b4e2d926a5987b10bdb368ac007d3` | `docs: define graph segmentation acceptance criteria` | `docs/validation_plan.md` | Fixou métricas e procedimento antes da comparação final. | 0 |
+| `5eaa07a986297d07565a4b9c87c71c7f598d4bef` | `feat: detect cardiac graph regions from connected structures` | `src/segmentation.py` | Implementou a detecção. Exemplo no anexo e 57 testes anteriores aprovados. | 0 |
+| `6910c80eba8cd7e29e3b13dcdef15b9e713aeb40` | `test: verify synthetic panel geometry and pixel preservation` | `tests/test_segmentation.py` | Dois casos de geometria, preservação e repetição aprovados. | 0 |
+| `c87f1c70785c2c85ac2e8ab237cdeb0d89ba6199` | `test: verify segmentation input validation` | `tests/test_segmentation.py` | Adicionou rejeição de entradas inválidas. 10 casos aprovados. | 0 |
+| `283adb12eface4fc6b939ef3f670c0c0c76b8393` | `test: reject missing extra and ambiguously ordered panels` | `tests/test_segmentation.py` | Adicionou falhas de contagem e ordem. 15 casos aprovados. | 0 |
+| `e2233ec1a8c5a186e0060bfea789a6fb3eca7f5e` | `test: verify segmentation with translated and scaled panels` | `tests/test_segmentation.py` | Adicionou margens e escala sintéticas. 18 casos aprovados. | 0 |
+| `d47282f31375f1be94aec0ed84196ae36c104784` | `test: compare official segmentation with independent reference boxes` | `tests/test_segmentation.py` | Adicionou referência da figura íntegra. 19 casos aprovados. | 0 |
+| `68e039e9226ba0e35e1ab9989cde53372946bad5` | `test: verify official segmentation after moderate rescaling` | `tests/test_segmentation.py` | Adicionou redimensionamentos da figura. 21 casos aprovados. | 0 |
+| `5e606ad981c23ccc9aed49e3c4a9fc30c9e6998d` | `test: export local segmentation evidence and benchmark` | `tests/segmentation_experiments.py` | Executou o benchmark e verificou a criação dos seis arquivos iniciais. | 0 |
+| `8f4df681048c74e4958f3e69cde5ac40073866ae` | `test: plot segmentation projections and RGB histogram` | `tests/segmentation_experiments.py` | Gerou as projeções e o histograma. Os oito PNGs e o JSON foram reabertos. | 0 |
+| `7e5781e7e2bb46364ac3457e3794cd20b15464e9` | `docs: report graph segmentation method and evaluation` | `docs/development_reports/04_segmentation.md` | Registrou estudo, resultados, limites e defesa com dados conferidos. | 0 |
+| `8eaa92866ba26f4a25c65e7effba389ca8e4d13a` | `docs: record segmentation evidence for R05` | `docs/requirements.md` | Ligou R05 às evidências e registrou o estado pendente de R09. | 0 |
+| `544280e3c5aa3fd22e87e1cacb99503f63be479c` | `docs: mark graph segmentation stage complete` | `docs/implementation_plan.md` | Registrou entregáveis e conclusão da etapa no plano. | 0 |
+| `0c7b7422441a98e0593a7e8b533cf1aa5c74d492` | `docs: record executed segmentation validation` | `docs/validation_plan.md` | Registrou a execução de V01–V02 e a regressão. | 0 |
+| `d8d72399d7ba986be26f3dad58d2107e7932522f` | `docs: explain how to reproduce graph segmentation` | `README.md` | Documentou como executar a segmentação e gerar as evidências locais. | 0 |
+
+Antes desta consolidação foram confirmados 15 commits e 15 pushes. O diff
+acumulado passou em `git diff --check`. A figura, os materiais do professor e
+os nove intermediários ficaram na máquina local. O hash e o resultado do
+push desta consolidação são informados no encerramento.
+
+## 9. Estado da entrega
 
 R05 está atendido na Figure1.png oficial. R01–R04 continuam válidos.
 A próxima etapa prevista é a remoção de grades, textos e eixos, mediante
