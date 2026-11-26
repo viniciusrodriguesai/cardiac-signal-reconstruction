@@ -159,3 +159,20 @@ def test_official_panels_match_reference_and_preserve_original(official_image):
         assert intersection / union >= 0.99
         assert intersection / reference_area >= 0.99
         assert all(abs(a - b) <= 2 for a, b in zip(region.bbox, reference, strict=True))
+
+
+@pytest.mark.parametrize("factor", [0.90, 1.10])
+def test_detects_official_panels_after_bilinear_resize(official_image, factor):
+    height, width = official_image.shape[:2]
+    size = (round(width * factor), round(height * factor))
+    resized = np.array(
+        Image.fromarray(official_image).resize(size, Image.Resampling.BILINEAR)
+    )
+    regions = segment_graphs(resized)
+    _assert_roi_contract(resized, regions)
+    # A interpolação pode ligar ao quadro o fragmento de texto próximo ao topo.
+    # Aceitar até 7 px para esta perturbação, usando a referência redimensionada.
+    scales = (size[0] / width, size[1] / height) * 2
+    for roi, reference in zip(regions, REFERENCE_BOXES, strict=True):
+        expected = tuple(round(edge * scale) for edge, scale in zip(reference, scales))
+        assert max(abs(a - b) for a, b in zip(roi.bbox, expected, strict=True)) <= 7
