@@ -1,6 +1,6 @@
 # Plano completo de desenvolvimento
 
-As **Etapas 1–3** foram concluídas. As etapas 4–10 descrevem o trabalho
+As **Etapas 1–4** foram concluídas. As etapas 5–10 descrevem o trabalho
 planejado. Cada uma começa após autorização explícita e leitura de AGENTS.md,
 dos requisitos e dos relatórios anteriores.
 
@@ -63,19 +63,25 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 
 ## 4. Segmentação automática dos gráficos
 
+- **Estado:** concluída. R05 atendido na Figure1.png.
 - **Objetivo:** localizar as três áreas úteis e associá-las às classes corretas.
-- **Requisitos:** R05, R09, U03.
+- **Requisitos:** R05 e U03. As réguas foram preservadas como insumo para R09,
+  cuja execução continua prevista para a etapa de extração e calibração.
 - **Arquivos:** src/segmentation.py, tests/test_segmentation.py,
-  outputs/intermediate/ local, 04_segmentation.md.
-- **Algoritmos candidatos:** projeções de pixels, intervalos separados por espaços
-  horizontais e componentes conexos; selecionar após experimentos autorizados.
+  tests/segmentation_experiments.py, intermediários locais e
+  [Relatório 04](development_reports/04_segmentation.md).
+- **Método:** limiarização RGB, componentes conexos de oito vizinhos e
+  verificação da presença de azul por coluna. As projeções globais apoiam o diagnóstico.
 - **Teoria:** ROI, conectividade, projeção, caixas delimitadoras e coordenadas locais/globais.
-- **Dependências:** Etapas 1–3; imagem oficial, NumPy e funções auxiliares permitidas.
-- **Testes:** detectar exatamente três regiões, ordem a/b/c, conteúdo útil e ausência
-  de sobreposição; perturbações sintéticas documentadas e teste da imagem oficial.
-- **Conclusão:** ROIs obtidas sem edição manual; coordenadas e critério registrados.
-- **Riscos:** letras e legenda confundidas com regiões; limites diferentes de cada quadro.
-- **Entregáveis:** segmentação automática, visualização local auditável e relatório.
+- **Dependências:** Figure1.png oficial, NumPy e OpenCV; Pillow e Matplotlib
+  para as verificações locais.
+- **Testes executados:** 21 de segmentação e 57 de correlação aprovados.
+  Incluem oráculos sintéticos, caixas de referência, margens e resolução.
+- **Resultado:** três caixas disjuntas em ordem Normal, Still e VSD, com
+  IoU 1,000 e pixels preservados. As réguas temporais foram inspecionadas.
+- **Limite observado:** interpolação pode conectar texto próximo às bordas;
+  em cópias redimensionadas de ±10% o erro máximo foi de 6 pixels.
+- **Entregáveis:** segmentação automática, nove intermediários locais e relatório.
 - **Domínio:** diferença entre inspecionar manualmente e automatizar a decisão final.
 
 ## 5. Remoção de grades, textos e eixos
