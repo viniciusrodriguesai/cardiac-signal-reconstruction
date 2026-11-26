@@ -1,6 +1,6 @@
 # Requisitos e rastreabilidade
 
-Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 4.
+Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 5.
 A fonte de verdade é a especificação de duas páginas, lida integralmente e
 conferida visualmente.
 As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
@@ -26,9 +26,10 @@ com os anexos em resolução integral, conforme o
 [relatório da Etapa 3](development_reports/03_correlation_tests.md).
 R05 foi atendido na Figure1.png oficial, com três regiões detectadas e
 verificadas no [relatório da Etapa 4](development_reports/04_segmentation.md).
-A suíte completa aprovou 78 testes, incluindo os 57 de correlação.
-R06–R12 continuam pendentes de implementação. A preservação da régua no
-recorte disponibiliza os dados visuais de entrada para R09.
+A Etapa 5 verificou R06–R07 nos três painéis e com camadas sintéticas
+independentes. A suíte completa aprovou 103 testes. R08–R12 permanecem
+pendentes. As réguas RGB e as caixas detectadas fornecem insumos para R09.
+Veja o [relatório da Etapa 5](development_reports/05_graphical_elements_removal.md).
 O código comentado e os relatórios das funções contribuem para R13 e R14.
 A comprovação desses dois requisitos para a entrega completa depende do pipeline.
 
@@ -39,16 +40,16 @@ A comprovação desses dois requisitos para a entrega completa depende do pipeli
 | R03 | Zero padding com preservação das dimensões originais | E p. 1, Requisito 1 | Atendido. Forma, âncora par, centro, bordas e cantos verificados na suíte e nos anexos. |
 | R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | Atendido. Sete máscaras em `Shapes.png` e sete em `testpat.1k.color2.tif`, ambos íntegros e processados integralmente. |
 | R05 | Isolar automaticamente Normal (a), Still (b) e VSD (c) | E p. 1, Requisito 2, item 1 | Atendido. Três ROIs RGB, sem sobreposição, na ordem oficial e com IoU 1,000 frente às referências independentes. |
-| R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | intermediários e avaliação da preservação da curva |
-| R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | remoção de S1, S2, systole, VSD, SM etc. |
+| R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | Atendido para a Figure1.png. Grade ausente no quadro limpo, com cruzamentos preservados nos pontos verificados e com oráculo exato no sintético. |
+| R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | Atendido para a Figure1.png. As anotações, os eixos e as escalas foram removidos do produto limpo. O ensaio sintético de texto unido à curva mostrou resíduo sinalizado. |
 | R08 | Reduzir ruído/detectar bordas ou estrutura usando a correlação do grupo e máscaras apropriadas | E p. 1, Requisito 2, item 3 | chamada da correlação e justificativa das máscaras |
-| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | Pendente. As réguas temporais e as origens das ROIs estão disponíveis para a futura calibração. |
+| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | Pendente. As réguas originais, as origens e as caixas de plotagem locais e globais estão disponíveis para a futura calibração. |
 | R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | coordenadas, sinal e escala de tempo auditáveis |
 | R11 | Áudio a 5.000 amostras/s, PCM de 16 bits, mono | E p. 1, Requisito 2, item 4 | cabeçalhos WAV lidos independentemente |
 | R12 | Salvar automaticamente normal.wav, still.wav e vsd.wav | E p. 1, Requisito 2, item 5 | arquivos gerados pelo código |
 | R13 | Entregar scripts comentados e organizados | E p. 2, §3, item 1 | código da correlação comentado. Scripts completos a entregar |
 | R14 | Relatório detalha algoritmos e máscaras | E p. 2, §3, item 2 | método da correlação descrito no [relatório da Etapa 2](development_reports/02_correlation.md). Demais algoritmos e máscaras a documentar |
-| R15 | Relatório apresenta original e intermediários: grade, texto/eixos e sinal limpo | E p. 2, §3, item 2 | imagens incluídas na entrega acadêmica autorizada |
+| R15 | Relatório apresenta original e intermediários: grade, texto/eixos e sinal limpo | E p. 2, §3, item 2 | Parcial. A Etapa 5 produziu originais de ROI, máscaras, sobreposições e comparativo locais; a inclusão na entrega acadêmica permanece pendente. |
 | R16 | Comparar três áudios pela forma de onda e resposta audível | E p. 2, §3, item 2 | gráficos comparativos e observações reais de escuta |
 | R17 | Entregar os três WAVs gerados | E p. 2, §3, item 3 | pacote final verificável |
 | R18 | Grupo de até cinco; envio dos nomes até 16/11/2026, assunto Equipe de PDI | E p. 2, Observação 1 | confirmação administrativa pela equipe; não enviada nesta sessão |
@@ -68,13 +69,14 @@ Não atribuir os itens desta seção a frases inexistentes na especificação.
 | U02 | Sem deep learning ou modelos de IA para extrair as curvas | U |
 | U03 | Sem recortes manuais na solução final; não fabricar experimentos | U, coerente com automação de E |
 | U04 | Python 3.11, módulos simples, testes e documentação em português | U |
-| U05 | As Etapas 1–3 cobriram preparação, correlação e validação. A autorização atual cobre a segmentação de painéis, suas verificações e a documentação da Etapa 4. Cada etapa posterior exige autorização própria. | U |
+| U05 | As Etapas 1–4 cobriram preparação, correlação, validação e segmentação. A autorização atual cobre a remoção automatizada de elementos gráficos e as verificações da Etapa 5. Cada etapa posterior exige autorização própria. | U |
 | U06 | Versionamento atômico, pushes imediatos, repositório privado, originais ignorados | U; AGENTS.md |
 | U07 | Explicar eixo vertical invertido, lacunas e limites da resolução | U; necessidade matemática do mapeamento |
 | U08 | Produzir relatórios independentes de cada etapa e PDF acadêmico final imprimível | U, complementa R14–R21 |
 | D01 | Adotar âncora (floor(m/2), floor(n/2)) para máscara m × n, índices base zero | adotada na Etapa 2. Em 2 × 2, âncora (1,1) e margem extra acima e à esquerda |
 | D02 | Aceitar duas matrizes 2D finitas e usar float64 para produtos, acumulação e saída | adotada na Etapa 2. Imagens RGB serão convertidas ou separadas em canais pelo chamador |
 | D03 | Delimitar os painéis por componentes neutros de oito vizinhos e confirmar a distribuição do azul nas colunas | adotada na Etapa 4 após comparação com intensidade, cor, projeções e conectividade de quatro vizinhos |
+| D04 | Delimitar a plotagem por projeções; separar a grade neutra e distinguir anotações azuis por geometria e continuidade | adotada na Etapa 5; preserva os pixels originais aceitos e as réguas RGB |
 
 E proíbe explicitamente funções prontas de correlação. Não lista uma biblioteca
 obrigatória nem proíbe integralmente NumPy/OpenCV/Pillow. O uso auxiliar é uma
