@@ -4,9 +4,8 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Estado: Etapa 2 concluída. A correlação 2D própria foi implementada e
-verificada preliminarmente com matrizes pequenas. A suíte formal e os ensaios
-com os anexos pertencem à Etapa 3.**
+**Estado: Etapa 3 concluída. A correlação 2D foi validada em 57 casos unitários
+e 14 ensaios com os dois anexos oficiais. R01–R04 atendidos.**
 
 O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
 Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
@@ -40,7 +39,7 @@ As dependências diretas estão fixadas em [requirements.txt](requirements.txt).
 | OpenCV | 4.12.0.88 | leitura e operações auxiliares clássicas; não usar filter2D, Sobel/GaussianBlur prontos para cumprir a filtragem exigida |
 | Matplotlib | 3.10.7 | figuras de comparação e estudo; não extrai as curvas |
 | Pillow | 12.0.0 | abrir/verificar formatos e metadados; não faz a correlação do grupo |
-| Pytest | 8.4.2 | testes futuros, com oráculos independentes |
+| Pytest | 8.4.2 | testes unitários, com oráculos independentes |
 | wave | biblioteca padrão | futura escrita/leitura de WAV; não adicionar ao requirements.txt |
 
 O OpenCV selecionado requer NumPy >=2,<2.3 em Python >=3.9; NumPy 2.2.6
@@ -66,7 +65,8 @@ cardiac-signal-reconstruction/
 │   ├── references/           # originais e derivados locais, ignorados
 │   ├── development_reports/
 │   │   ├── 01_project_setup.md
-│   │   └── 02_correlation.md
+│   │   ├── 02_correlation.md
+│   │   └── 03_correlation_tests.md
 │   ├── requirements.md
 │   ├── implementation_plan.md
 │   └── validation_plan.md
@@ -79,7 +79,9 @@ cardiac-signal-reconstruction/
 │   ├── signal_extraction.py
 │   └── audio_export.py
 ├── tests/
-│   └── __init__.py
+│   ├── __init__.py
+│   ├── test_correlation.py
+│   └── correlation_experiments.py
 ├── outputs/
 │   ├── intermediate/
 │   ├── waveforms/
@@ -187,12 +189,20 @@ python -m pytest -q
 
 `python main.py` encerra sem saída e sem criar arquivos. A função de correlação
 é usada diretamente por importação. Compilação e imports verificam o ambiente.
-O Pytest retornou código 5 na Etapa 1, com zero casos coletados. As verificações
-da Etapa 2 foram feitas fora do Pytest. A suíte prevista e os casos já
-verificados preliminarmente estão no [plano de validação](docs/validation_plan.md).
-O arquivo pytest.ini limita a descoberta à pasta tests/ e impede herdar a
-configuração de outro projeto em um diretório ancestral. Essa adição à estrutura
-solicitada foi motivada por uma interferência observada nesta máquina.
+Os 57 casos unitários rodam com `python -m pytest -v` ou `python -m pytest -q`.
+O `pytest.ini` limita a descoberta a `tests/`. O comando abaixo usa a
+`.venv` do Windows para reproduzir os 14 ensaios em resolução integral.
+
+```powershell
+.venv/Scripts/python.exe -m tests.correlation_experiments
+```
+
+Coloque os dois anexos oficiais em `data/test_images/` conforme as instruções
+de materiais acima. O executor verifica o SHA-256, converte as imagens para
+cinza e gera painéis PNG, respostas float64 em NPY e `medicoes.json` no
+diretório local ignorado `outputs/intermediate/correlation_tests/`.
+Veja o [relatório da Etapa 3](docs/development_reports/03_correlation_tests.md)
+e o [plano de validação](docs/validation_plan.md).
 
 ## Estado, limites e próximos passos
 
@@ -203,8 +213,8 @@ O artigo usou aquisição a 8.000 Hz e seleção manual; o trabalho exige 5.000 
 e processamento automático. Não reproduzir os métodos do artigo fora do escopo.
 Os três gráficos mostram intervalos visuais de 0,5 s, ainda sem calibração automática.
 
-A próxima etapa é validar formalmente a correlação e executar os ensaios com
-os anexos, mediante autorização. Consultar o
+A próxima etapa é a segmentação automática dos gráficos, mediante autorização.
+Consultar o
 [plano completo](docs/implementation_plan.md) e o
 [relatório da Etapa 1](docs/development_reports/01_project_setup.md).
 Haverá relatório independente por etapa, culminando em relatório acadêmico PDF
