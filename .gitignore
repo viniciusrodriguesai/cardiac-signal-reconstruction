@@ -221,3 +221,31 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local academic materials: never publish originals or extracted images.
+/data/raw/**
+!/data/raw/.gitkeep
+/data/test_images/**
+!/data/test_images/.gitkeep
+/docs/references/**
+!/docs/references/.gitkeep
+
+# Generated results; keep only the directory structure.
+/outputs/**
+!/outputs/intermediate/
+!/outputs/waveforms/
+!/outputs/audio/
+!/outputs/**/.gitkeep
+
+# Secrets, temporary files and third-party archives.
+.env.*
+*.pem
+*.key
+credentials*.json
+*token*.json
+*.tmp
+*.temp
+~$*
+*.rar
+*.zip
+*.7z
