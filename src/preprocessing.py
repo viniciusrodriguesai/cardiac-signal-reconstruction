@@ -20,6 +20,8 @@ class PreprocessingParameters:
     structure_max_level: int = 245
     neutral_chroma: int = 8
     frame_support: float = 0.45
+    line_support: float = 0.60
+    minimum_visible_line: float = 0.12
 
 
 def _runs(selected: Mask) -> list[tuple[int, int]]:
@@ -64,3 +66,40 @@ def _plot_box(structure: Mask, support: float) -> Box:
     if y0 >= bottom or x0 >= x1:
         raise ValueError("Limites incompatíveis da área de plotagem.")
     return x0, y0, x1, y1
+
+
+def _line_bands(neutral: Mask, blue: Mask, axis: int,
+                parameters: PreprocessingParameters) -> Mask:
+    """Projeta pixels neutros e desconta oclusões pelo azul do denominador."""
+    votes = neutral.sum(axis=axis)
+    visible = (~blue).sum(axis=axis)
+    proportion = votes / np.maximum(visible, 1)
+    bands = (proportion >= parameters.line_support) & (
+        votes >= parameters.minimum_visible_line * neutral.shape[axis]
+    )
+    runs = _runs(bands)
+    if runs:
+        typical = float(np.median([end - start for start, end in runs]))
+        # Faixas largas de fundo cinza, como as de rótulos, não são linhas.
+        for start, end in runs:
+            touches_frame = start == 0 or end == len(bands)
+            if not touches_frame and end - start > max(2, 2 * typical):
+                bands[start:end] = False
+    return bands
+
+
+def _grid_and_frame(neutral: Mask, blue: Mask,
+                    parameters: PreprocessingParameters) -> tuple[Mask, Mask]:
+    """Separa traços neutros da grade interna e das bordas da plotagem."""
+    rows = _line_bands(neutral, blue, 1, parameters)
+    columns = _line_bands(neutral, blue, 0, parameters)
+    frame = np.zeros_like(neutral)
+    for start, end in _runs(rows):
+        if start == 0 or end == len(rows):
+            frame[start:end] = neutral[start:end]
+    for start, end in _runs(columns):
+        if start == 0 or end == len(columns):
+            frame[:, start:end] = neutral[:, start:end]
+    # Restringir a remoção à cor neutra conserva pixels azuis em cruzamentos.
+    grid = (rows[:, None] | columns[None, :]) & neutral & ~frame
+    return grid, frame
