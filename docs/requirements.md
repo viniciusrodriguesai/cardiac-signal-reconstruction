@@ -1,6 +1,6 @@
 # Requisitos e rastreabilidade
 
-Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 2.
+Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 3.
 A fonte de verdade é a especificação de duas páginas, lida integralmente e
 conferida visualmente.
 As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
@@ -21,18 +21,19 @@ Originais e derivados locais não devem ser publicados, mesmo neste repositório
 
 ## Exigências oficiais
 
-R01–R03 foram implementados e verificadas preliminarmente as propriedades da
-correlação em matrizes pequenas. R04 e a validação formal de R01–R03 estão
-previstos para a Etapa 3. R05–R12 continuam pendentes de implementação.
+R01–R04 foram atendidos. A Etapa 3 executou 57 casos unitários e 14 ensaios
+com os anexos em resolução integral, conforme o
+[relatório da Etapa 3](development_reports/03_correlation_tests.md).
+R05–R12 continuam pendentes de implementação.
 O código comentado e o relatório desta função contribuem para R13 e R14.
 A comprovação desses dois requisitos para a entrega completa depende do pipeline.
 
 | ID | Obrigação verificável | Origem exata | Evidência observada ou prevista |
 |---|---|---|---|
-| R01 | Correlação bidimensional genérica, não normalizada, imagem I e máscara h arbitrária | E p. 1, §2, Requisito 1 | implementado. Máscaras e valores variados conferidos com oráculos manuais na Etapa 2 |
-| R02 | Implementação do zero, espacial, sem `scipy.signal.correlate2d`, `cv2.filter2D` ou substituto equivalente | E p. 1, Requisito 1 | implementado. Quatro laços de multiplicação e soma em `src/correlation.py` |
-| R03 | Zero padding com preservação das dimensões originais | E p. 1, Requisito 1 | implementado. Bordas, dimensões e âncora par conferidas na Etapa 2 |
-| R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | pendente. Ensaios da Etapa 3 com Shapes.png e testpat.1k.color2.tif |
+| R01 | Correlação bidimensional genérica, não normalizada, imagem I e máscara h arbitrária | E p. 1, §2, Requisito 1 | Atendido. Oráculos manuais de máscaras variadas, tipos, sinais e linearidade na suíte da Etapa 3. |
+| R02 | Implementação do zero, espacial, sem `scipy.signal.correlate2d`, `cv2.filter2D` ou substituto equivalente | E p. 1, Requisito 1 | Atendido. Quatro laços de multiplicação e soma em `src/correlation.py`, usados em todos os ensaios. |
+| R03 | Zero padding com preservação das dimensões originais | E p. 1, Requisito 1 | Atendido. Forma, âncora par, centro, bordas e cantos verificados na suíte e nos anexos. |
+| R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | Atendido. Sete máscaras em `Shapes.png` e sete em `testpat.1k.color2.tif`, ambos íntegros e processados integralmente. |
 | R05 | Isolar automaticamente Normal (a), Still (b) e VSD (c) | E p. 1, Requisito 2, item 1 | três ROIs identificadas sem recorte manual |
 | R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | intermediários e avaliação da preservação da curva |
 | R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | remoção de S1, S2, systole, VSD, SM etc. |
@@ -63,7 +64,7 @@ Não atribuir os itens desta seção a frases inexistentes na especificação.
 | U02 | Sem deep learning ou modelos de IA para extrair as curvas | U |
 | U03 | Sem recortes manuais na solução final; não fabricar experimentos | U, coerente com automação de E |
 | U04 | Python 3.11, módulos simples, testes e documentação em português | U |
-| U05 | A Etapa 1 se limitou à estrutura e às docstrings. A autorização atual cobre a função de correlação, a verificação preliminar e a documentação da Etapa 2. | U |
+| U05 | A Etapa 1 se limitou à estrutura e às docstrings. A Etapa 2 foi autorizada para implementar a correlação. A autorização atual cobre os testes unitários, os ensaios nos anexos e a documentação da Etapa 3. | U |
 | U06 | Versionamento atômico, pushes imediatos, repositório privado, originais ignorados | U; AGENTS.md |
 | U07 | Explicar eixo vertical invertido, lacunas e limites da resolução | U; necessidade matemática do mapeamento |
 | U08 | Produzir relatórios independentes de cada etapa e PDF acadêmico final imprimível | U, complementa R14–R21 |
