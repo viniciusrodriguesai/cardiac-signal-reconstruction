@@ -1,0 +1,72 @@
+"""Valida o isolamento dos painéis sem usar as saídas como referência."""
+
+import numpy as np
+import pytest
+
+from src.segmentation import segment_graphs
+
+
+SYNTHETIC_BOXES = ((18, 9, 150, 59), (8, 75, 146, 126), (21, 140, 155, 184))
+EXPECTED_SIGNALS = ("normal", "still", "vsd")
+
+
+def _draw_panels(boxes):
+    """Desenha painéis de geometria conhecida, com régua abaixo da plotagem."""
+    image = np.full((270, 166, 3), 255, dtype=np.uint8)
+    for index, (x0, y0, x1, y1) in enumerate(boxes):
+        image[y0:y1, (x0, x1 - 1)] = 180
+        image[y0:y1 - 8:10, x0:x1] = 207
+        image[y0:y1 - 8, x0:x1:17] = 207
+        image[y1 - 8:y1, x0:x1] = 238
+        image[y1 - 6:y1 - 2, x0 + 4:x1:17] = 100
+        columns = np.arange(x0 + 1, x1 - 1)
+        rows = y0 + 20 + (columns // (index + 2)) % 10
+        image[rows, columns] = (50, 60, 180)
+    # Marcas externas, inclusive um elemento azul sem estrutura de painel.
+    image[66:68, 67:88] = 140
+    image[194:196, 15:151] = (50, 60, 180)
+    return image
+
+
+@pytest.fixture
+def synthetic_image():
+    """Cria três gráficos sem depender dos materiais restritos."""
+    return _draw_panels(SYNTHETIC_BOXES)
+
+
+def _assert_roi_contract(image, regions):
+    """Confere ordem, limites, dimensões e igualdade integral de pixels."""
+    height, width = image.shape[:2]
+    assert tuple(roi.signal for roi in regions) == EXPECTED_SIGNALS
+    assert tuple(roi.position for roi in regions) == (0, 1, 2)
+    previous_bottom = 0
+    for roi in regions:
+        x0, y0, x1, y1 = roi.bbox
+        assert 0 <= x0 < x1 <= width
+        assert previous_bottom <= y0 < y1 <= height
+        assert (roi.width, roi.height) == (x1 - x0, y1 - y0)
+        assert roi.image.shape == (roi.height, roi.width, 3)
+        np.testing.assert_array_equal(roi.image, image[y0:y1, x0:x1])
+        previous_bottom = y1
+
+
+def test_detects_panels_and_preserves_their_pixels(synthetic_image):
+    original = synthetic_image.copy()
+    synthetic_image.flags.writeable = False
+    regions = segment_graphs(synthetic_image)
+    assert tuple(roi.bbox for roi in regions) == SYNTHETIC_BOXES
+    _assert_roi_contract(original, regions)
+    np.testing.assert_array_equal(synthetic_image, original)
+    for roi in regions:
+        assert not np.shares_memory(roi.image, synthetic_image)
+        # A faixa da régua e a primeira marca permanecem no recorte.
+        assert roi.image[-2, 3].tolist() == [238, 238, 238]
+        assert roi.image[-5, 4].tolist() == [100, 100, 100]
+
+
+def test_detection_is_reproducible(synthetic_image):
+    first = segment_graphs(synthetic_image)
+    second = segment_graphs(synthetic_image)
+    assert first == second
+    for left, right in zip(first, second, strict=True):
+        np.testing.assert_array_equal(left.image, right.image)
