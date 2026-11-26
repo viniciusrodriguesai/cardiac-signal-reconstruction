@@ -1,6 +1,6 @@
 # Plano completo de desenvolvimento
 
-As **Etapas 1 e 2** foram concluídas. As etapas 3–10 descrevem o trabalho
+As **Etapas 1–3** foram concluídas. As etapas 4–10 descrevem o trabalho
 planejado. Cada uma começa após autorização explícita e leitura de AGENTS.md,
 dos requisitos e dos relatórios anteriores.
 
@@ -39,27 +39,26 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
   das entradas e checagens de chamadas válidas e inválidas no ambiente virtual.
 - **Conclusão:** contrato 2D, âncora par e comportamento numérico documentados.
   Dimensões, orientação, bordas e máscaras pares e retangulares verificadas
-  preliminarmente. Validação formal e ensaios com anexos ficam para a Etapa 3.
+  preliminarmente. A etapa seguinte concluiu a validação formal e os ensaios com anexos.
 - **Riscos:** off-by-one, overflow de uint8, tipo inadequado e bordas assimétricas.
 - **Entregáveis:** função e relatório com exemplo calculado à mão e custo O(HWmn).
 - **Domínio:** índices de arrays, laços, padding e acumulação em ponto flutuante.
 
-## 3. Testes unitários da correlação
+## 3. Testes unitários e validação experimental da correlação
 
-- **Estado:** pendente de autorização e execução.
+- **Estado:** concluída. R01–R04 atendidos.
 - **Objetivo:** comprovar propriedades e casos de borda sem depender de filtro pronto.
 - **Requisitos:** R01–R04.
-- **Arquivos:** tests/test_correlation.py; 03_correlation_tests.md; imagens locais.
-- **Algoritmos previstos:** casos parametrizados e oráculos calculados manualmente;
-  fixtures sintéticas pequenas e resultados esperados dos exemplos da Etapa 2.
-- **Teoria:** identidade, máscara zero, linearidade, tolerância absoluta/relativa.
-- **Dependências:** Etapa 2; Pytest, NumPy, Pillow/OpenCV para ler anexos.
-- **Testes:** matriz assimétrica, máscara 1×1, ímpar/par, retangular, maior que a
-  imagem, negativos, decimais, bordas e preservação de entrada.
-- **Conclusão:** casos documentados e execução real aprovada, incluindo anexos
-  Shapes.png e testpat.1k.color2.tif após contrato de canais/conversão.
-- **Riscos:** testar convolução por engano com máscara simétrica; testes espelhando bugs.
-- **Entregáveis:** suíte e evidências reais; nenhum resultado de pipeline presumido.
+- **Arquivos:** `tests/test_correlation.py`, `tests/correlation_experiments.py` e
+  [Relatório 03](development_reports/03_correlation_tests.md).
+- **Método:** casos parametrizados, oráculos manuais e verificações por amostragem
+  independente nas imagens. A conversão RGB → cinza usa Pillow.
+- **Teoria:** identidade, máscara zero, linearidade, bordas e precisão.
+- **Dependências usadas:** Pytest, NumPy, Pillow e Matplotlib da Etapa 1.
+- **Testes executados:** 57 casos passaram tanto com `pytest -v` quanto
+  com `pytest -q`. Foram 14 ensaios completos com os dois anexos íntegros.
+- **Entregáveis:** suíte, executor experimental, relatório e 14 pares PNG/NPY
+  com métricas em `outputs/intermediate/correlation_tests/` local.
 - **Domínio:** regressão, assertions, oráculos independentes e leitura de falhas.
 
 ## 4. Segmentação automática dos gráficos
@@ -192,10 +191,8 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 
 ## Pontos de decisão antes da implementação
 
-1. Definir como converter ou separar os canais dos anexos na Etapa 3, seguindo
-   o contrato 2D já adotado para a correlação.
-2. Definir escala de amplitude e malha temporal com atenção a N/fs e (N−1)/fs.
-3. Definir critérios quantitativos antes de avaliar resultados de segmentação/curvas.
-4. Confirmar data e horário da apresentação mantendo o prazo oficial registrado.
+1. Definir escala de amplitude e malha temporal com atenção a N/fs e (N−1)/fs.
+2. Definir critérios quantitativos antes de avaliar resultados de segmentação e curvas.
+3. Confirmar data e horário da apresentação mantendo o prazo oficial registrado.
 
 Nenhuma dessas decisões autoriza a execução das etapas futuras nesta sessão.
