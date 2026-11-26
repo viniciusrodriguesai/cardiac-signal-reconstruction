@@ -7,7 +7,8 @@ import numpy as np
 import pytest
 
 from src.preprocessing import preprocess_graph
-from src.segmentation import GraphROI
+from src.segmentation import GraphROI, segment_graphs
+from tests.test_segmentation import official_image
 
 
 BLUE = (35, 41, 191)
@@ -215,3 +216,46 @@ def test_keeps_a_chain_of_disconnected_fragments_in_either_direction(scene, dire
     scene.trace[62, 30:221] = 1
     scene.trace[:, 20:221] = scene.trace[:, 20:221][:, ::direction]
     np.testing.assert_array_equal(preprocess_graph(scene.roi()).trace_mask, scene.trace)
+
+
+# Pontos de controle inspecionados no RGB original, em (x, y) local.
+# Cada grupo inclui linha de base, transientes e trechos mais densos.
+OFFICIAL_POINTS = (
+    ("normal", [(56, 114), (197, 32), (201, 167), (533, 10), (541, 179), (651, 114)],
+     [(153, 44), (493, 39), (309, 78)], [(80, 29), (72, 143), (89, 12), (422, 60)]),
+    ("still", [(54, 107), (180, 62), (193, 134), (541, 162), (547, 62),
+               (296, 99), (304, 126), (654, 107)],
+     [(166, 46), (281, 65), (528, 47)], [(80, 28), (72, 133), (89, 12), (423, 60)]),
+    ("vsd", [(50, 106), (100, 74), (103, 147), (189, 179), (345, 17),
+             (348, 192), (402, 54), (422, 131), (511, 53), (514, 155), (651, 105)],
+     [(94, 44), (271, 42), (498, 38)], [(80, 27), (72, 133), (87, 12), (420, 60)]),
+)
+
+
+@pytest.mark.parametrize("signal,trace_points,text_points,grid_points", OFFICIAL_POINTS,
+                         ids=("Normal", "Still", "VSD"))
+def test_official_annotations_and_trace_landmarks(
+    official_image, signal, trace_points, text_points, grid_points,
+):
+    roi = next(region for region in segment_graphs(official_image) if region.signal == signal)
+    result = preprocess_graph(roi)
+    np.testing.assert_array_equal(result.original.image, roi.image)
+    for x, y in trace_points:
+        assert result.trace_mask[y, x]
+        np.testing.assert_array_equal(result.clean[y, x], roi.image[y, x])
+    for x, y in text_points:
+        assert result.annotation_mask[y, x]
+        assert (result.clean[y, x] == 255).all()
+    for x, y in grid_points:
+        assert result.grid_mask[y, x]
+        assert (result.clean[y, x] == 255).all()
+
+    x0, _, x1, _ = result.plot_bbox
+    occupied = np.flatnonzero(result.trace_mask[:, x0:x1].any(axis=0))
+    assert len(occupied) / (x1 - x0) >= .99
+    assert np.diff(occupied).max() <= 4
+    _, ruler_top, _, _ = result.ruler_bbox
+    np.testing.assert_array_equal(result.ruler_image, roi.image[ruler_top:])
+    # Amostras da escala lateral e da faixa da régua que continuam na ROI.
+    assert result.axis_mask[20, 10] and result.axis_mask[-10, 30]
+    assert (result.clean[-8:, :] == 255).all()
