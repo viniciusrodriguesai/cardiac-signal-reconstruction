@@ -19,3 +19,12 @@ def test_mascara_identidade(mascara):
     resposta = correlate2d(imagem, mascara)
 
     np.testing.assert_array_equal(resposta, imagem)
+
+
+@pytest.mark.parametrize("forma", [(1, 1), (2, 4), (3, 3)])
+def test_mascara_de_zeros(forma):
+    imagem = [[1, -2, 3], [4, 5, -6]]
+
+    resposta = correlate2d(imagem, np.zeros(forma))
+
+    np.testing.assert_array_equal(resposta, [[0, 0, 0], [0, 0, 0]])
