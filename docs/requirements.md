@@ -1,7 +1,8 @@
 # Requisitos e rastreabilidade
 
-Levantamento em 25/11/2026. **Nenhum algoritmo implementado.** A fonte de verdade
-é a especificação de duas páginas, lida integralmente e conferida visualmente.
+Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 2.
+A fonte de verdade é a especificação de duas páginas, lida integralmente e
+conferida visualmente.
 As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
 
 ## Fontes consultadas
@@ -14,21 +15,24 @@ As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
 | A | [Tomas et al., CONTENT 2011](https://drive.google.com/file/d/1k4asY3dHNmMccDb6B3ncohwbzxR5YTz_/view) | docs/references/content_2011_2_30_60024.pdf; quatro páginas, paginação impressa 34–37 |
 | S | [Slides da disciplina](https://drive.google.com/file/d/1PidiE0T_w8pcDObM0srGZbg6xOGspKg_/view) | docs/references/PDI2026.2.pdf; 465 páginas; seleção relevante listada abaixo |
 | N | [Registro no Notion](https://app.notion.com/p/3e6c15ab763481aeaffee12fe799b0ef) | consulta somente de leitura; último ajuste indicado: 22/11/2026 |
-| U | Instruções do usuário nesta sessão | requisitos adicionais de engenharia e restrições, sem paginação oficial |
+| U | Instruções do usuário para o projeto | requisitos adicionais de engenharia, restrições e autorizações por etapa |
 
 Originais e derivados locais não devem ser publicados, mesmo neste repositório privado.
 
 ## Exigências oficiais
 
-Todos os itens funcionais abaixo estão **pendentes de implementação**. A Etapa 1
-atende ao levantamento e planejamento, não comprova o funcionamento do pipeline.
+R01–R03 foram implementados e verificadas preliminarmente as propriedades da
+correlação em matrizes pequenas. R04 e a validação formal de R01–R03 estão
+previstos para a Etapa 3. R05–R12 continuam pendentes de implementação.
+O código comentado e o relatório desta função contribuem para R13 e R14.
+A comprovação desses dois requisitos para a entrega completa depende do pipeline.
 
-| ID | Obrigação verificável | Origem exata | Evidência futura de atendimento |
+| ID | Obrigação verificável | Origem exata | Evidência observada ou prevista |
 |---|---|---|---|
-| R01 | Correlação bidimensional genérica, não normalizada, imagem I e máscara h arbitrária | E p. 1, §2, Requisito 1 | casos manuais e máscaras variadas |
-| R02 | Implementação do zero, espacial, sem correlate2d, filter2D ou substituto equivalente | E p. 1, Requisito 1 | revisão dos laços, multiplicações e somas |
-| R03 | Zero padding com preservação das dimensões originais | E p. 1, Requisito 1 | testes de bordas e formato |
-| R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | resultados reais em Shapes.png e testpat.1k.color2.tif |
+| R01 | Correlação bidimensional genérica, não normalizada, imagem I e máscara h arbitrária | E p. 1, §2, Requisito 1 | implementado. Máscaras e valores variados conferidos com oráculos manuais na Etapa 2 |
+| R02 | Implementação do zero, espacial, sem `scipy.signal.correlate2d`, `cv2.filter2D` ou substituto equivalente | E p. 1, Requisito 1 | implementado. Quatro laços de multiplicação e soma em `src/correlation.py` |
+| R03 | Zero padding com preservação das dimensões originais | E p. 1, Requisito 1 | implementado. Bordas, dimensões e âncora par conferidas na Etapa 2 |
+| R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | pendente. Ensaios da Etapa 3 com Shapes.png e testpat.1k.color2.tif |
 | R05 | Isolar automaticamente Normal (a), Still (b) e VSD (c) | E p. 1, Requisito 2, item 1 | três ROIs identificadas sem recorte manual |
 | R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | intermediários e avaliação da preservação da curva |
 | R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | remoção de S1, S2, systole, VSD, SM etc. |
@@ -37,8 +41,8 @@ atende ao levantamento e planejamento, não comprova o funcionamento do pipeline
 | R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | coordenadas, sinal e escala de tempo auditáveis |
 | R11 | Áudio a 5.000 amostras/s, PCM de 16 bits, mono | E p. 1, Requisito 2, item 4 | cabeçalhos WAV lidos independentemente |
 | R12 | Salvar automaticamente normal.wav, still.wav e vsd.wav | E p. 1, Requisito 2, item 5 | arquivos gerados pelo código |
-| R13 | Entregar scripts comentados e organizados | E p. 2, §3, item 1 | código revisado e documentação |
-| R14 | Relatório detalha algoritmos e máscaras | E p. 2, §3, item 2 | fórmulas, parâmetros e justificativas |
+| R13 | Entregar scripts comentados e organizados | E p. 2, §3, item 1 | código da correlação comentado. Scripts completos a entregar |
+| R14 | Relatório detalha algoritmos e máscaras | E p. 2, §3, item 2 | método da correlação descrito no [relatório da Etapa 2](development_reports/02_correlation.md). Demais algoritmos e máscaras a documentar |
 | R15 | Relatório apresenta original e intermediários: grade, texto/eixos e sinal limpo | E p. 2, §3, item 2 | imagens incluídas na entrega acadêmica autorizada |
 | R16 | Comparar três áudios pela forma de onda e resposta audível | E p. 2, §3, item 2 | gráficos comparativos e observações reais de escuta |
 | R17 | Entregar os três WAVs gerados | E p. 2, §3, item 3 | pacote final verificável |
@@ -59,12 +63,12 @@ Não atribuir os itens desta seção a frases inexistentes na especificação.
 | U02 | Sem deep learning ou modelos de IA para extrair as curvas | U |
 | U03 | Sem recortes manuais na solução final; não fabricar experimentos | U, coerente com automação de E |
 | U04 | Python 3.11, módulos simples, testes e documentação em português | U |
-| U05 | Restrição desta sessão à Etapa 1; somente docstrings nos módulos | U |
+| U05 | A Etapa 1 se limitou à estrutura e às docstrings. A autorização atual cobre a função de correlação, a verificação preliminar e a documentação da Etapa 2. | U |
 | U06 | Versionamento atômico, pushes imediatos, repositório privado, originais ignorados | U; AGENTS.md |
 | U07 | Explicar eixo vertical invertido, lacunas e limites da resolução | U; necessidade matemática do mapeamento |
 | U08 | Produzir relatórios independentes de cada etapa e PDF acadêmico final imprimível | U, complementa R14–R21 |
-| D01 | Propor âncora (floor(m/2), floor(n/2)) para máscara m × n, índices base zero | decisão a confirmar na Etapa 2; em 2 × 2, âncora (1,1) |
-| D02 | Propor acumulação float64; imagem inicialmente 2D em testes, política para RGB a definir | decisão técnica futura; E não define dtype nem canais |
+| D01 | Adotar âncora (floor(m/2), floor(n/2)) para máscara m × n, índices base zero | adotada na Etapa 2. Em 2 × 2, âncora (1,1) e margem extra acima e à esquerda |
+| D02 | Aceitar duas matrizes 2D finitas e usar float64 para produtos, acumulação e saída | adotada na Etapa 2. Imagens RGB serão convertidas ou separadas em canais pelo chamador |
 | D03 | Explorar separação de azul/cinza, projeções e componentes conexos | hipótese técnica após inspeção visual; sem resultado experimental |
 
 E proíbe explicitamente funções prontas de correlação. Não lista uma biblioteca
