@@ -98,3 +98,17 @@ def test_mascaras_retangulares_e_imagens_degeneradas(imagem, mascara, esperado):
 
     assert resposta.shape == np.shape(imagem)
     np.testing.assert_array_equal(resposta, esperado)
+
+
+def test_linearidade_na_imagem():
+    imagem_a = np.array([[1, 2], [3, 4]])
+    imagem_b = np.array([[0, -1], [2, 1]])
+    mascara = [[1, 2], [3, 4]]
+    esperado = [[8, 34], [4, 36]]
+
+    combinada = correlate2d(2 * imagem_a - 3 * imagem_b, mascara)
+    resposta_a = correlate2d(imagem_a, mascara)
+    resposta_b = correlate2d(imagem_b, mascara)
+
+    np.testing.assert_array_equal(combinada, esperado)
+    np.testing.assert_array_equal(2 * resposta_a - 3 * resposta_b, esperado)
