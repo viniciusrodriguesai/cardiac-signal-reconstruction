@@ -6,7 +6,7 @@ import cv2
 import numpy as np
 from numpy.typing import NDArray
 
-from src.segmentation import Box
+from src.segmentation import Box, GraphROI
 
 
 Mask = NDArray[np.bool_]
@@ -23,10 +23,48 @@ class PreprocessingParameters:
     frame_support: float = 0.45
     line_support: float = 0.60
     minimum_visible_line: float = 0.12
+    dark_tick_max_level: int = 140
     seed_width_fraction: float = 0.20
     fragment_gap_fraction: float = 0.015
     fragment_height_fraction: float = 0.04
     branch_gap_fraction: float = 0.04
+
+
+@dataclass(frozen=True, eq=False)
+class PreprocessedGraph:
+    """Resultado RGB e máscaras booleanas alinhadas à ROI completa.
+
+    Caixas locais e globais usam (x0, y0, x1, y1) com fim exclusivo.
+    As imagens derivadas mantêm os valores RGB dos pixels que preservam.
+    """
+
+    original: GraphROI
+    plot_bbox: Box
+    ruler_bbox: Box
+    color_mask: Mask
+    candidate_mask: Mask
+    grid_mask: Mask
+    axis_mask: Mask
+    annotation_mask: Mask
+    removed_mask: Mask
+    trace_mask: Mask
+    ambiguous_mask: Mask
+    clean: Image
+    parameters: PreprocessingParameters
+    warnings: tuple[str, ...]
+
+    @property
+    def plot_global_bbox(self) -> Box:
+        """Translada a área de plotagem para as coordenadas da figura."""
+        origin_x, origin_y = self.original.bbox[:2]
+        x0, y0, x1, y1 = self.plot_bbox
+        return x0 + origin_x, y0 + origin_y, x1 + origin_x, y1 + origin_y
+
+    @property
+    def ruler_image(self) -> Image:
+        """Expõe a régua RGB original incluindo as marcações nas extremidades."""
+        x0, y0, x1, y1 = self.ruler_bbox
+        return self.original.image[y0:y1, x0:x1].copy()
 
 
 def _runs(selected: Mask) -> list[tuple[int, int]]:
@@ -170,3 +208,72 @@ def _select_trace(
     if ambiguous.any():
         warnings = ("Colunas com segmentos azuis sobrepostos em altura. Examine a máscara de incerteza.",)
     return retained, ambiguous, warnings
+
+
+def _axis_ticks(dark: Mask) -> Mask:
+    """Classifica marcas escuras ligadas à fronteira por oito vizinhos."""
+    _, labels = cv2.connectedComponents(dark.astype(np.uint8), connectivity=8)
+    border = np.concatenate((labels[0], labels[-1], labels[:, 0], labels[:, -1]))
+    on_border = np.zeros(int(labels.max()) + 1, dtype=np.bool_)
+    on_border[border] = True
+    on_border[0] = False
+    return on_border[labels]
+
+
+def preprocess_graph(roi: GraphROI) -> PreprocessedGraph:
+    """Limpa uma ROI do segmentador e mantém o contexto visual para o tempo.
+
+    Requer uma imagem RGB uint8 no leiaute da Figure1 e caixa coerente com
+    as dimensões. As máscaras mantêm a forma H × W. O fundo da imagem limpa
+    é branco, com os pixels RGB originais onde a máscara final é verdadeira.
+    Lança TypeError para tipos inválidos e ValueError para formas inválidas
+    ou quando faltam evidências geométricas da área de plotagem.
+    """
+    if not isinstance(roi, GraphROI):
+        raise TypeError("A entrada deve ser uma GraphROI da segmentação.")
+    image = roi.image
+    if not isinstance(image, np.ndarray) or image.dtype != np.uint8:
+        raise TypeError("A imagem deve ser um ndarray RGB uint8.")
+    if image.ndim != 3 or image.shape[2] != 3 or image.size == 0:
+        raise ValueError("A imagem deve ter forma H × W × 3 e não pode estar vazia.")
+    height, width = image.shape[:2]
+    if roi.bbox[0] < 0 or roi.bbox[1] < 0 or (roi.width, roi.height) != (width, height):
+        raise ValueError("A caixa global é incompatível com a imagem da ROI.")
+
+    parameters = PreprocessingParameters()
+    red, green, blue = image.transpose(2, 0, 1)
+    maximum = np.maximum(np.maximum(red, green), blue)
+    minimum = np.minimum(np.minimum(red, green), blue)
+    foreground = minimum < 255
+    color = blue.astype(np.int16) - np.maximum(red, green) >= parameters.blue_excess
+    neutral = foreground & (maximum - minimum <= parameters.neutral_chroma) & ~color
+    structure = neutral & (maximum <= parameters.structure_max_level)
+    plot = _plot_box(structure, parameters.frame_support)
+    x0, y0, x1, y1 = plot
+    interior = np.s_[y0:y1, x0:x1]
+
+    candidate = np.zeros_like(color)
+    candidate[interior] = color[interior]
+    grid_inside, frame_inside = _grid_and_frame(neutral[interior], color[interior], parameters)
+    grid = np.zeros_like(color)
+    grid[interior] = grid_inside
+    # As margens guardam a escala na ROI original; só a máscara marca sua remoção.
+    axes = foreground.copy()
+    dark = neutral[interior] & (maximum[interior] <= parameters.dark_tick_max_level)
+    axes[interior] = frame_inside | _axis_ticks(dark)
+    grid &= ~axes
+
+    trace = np.zeros_like(color)
+    ambiguous = np.zeros_like(color)
+    trace[interior], ambiguous[interior], warnings = _select_trace(candidate[interior], parameters)
+    removed = foreground & ~trace
+    annotations = removed & ~axes & ~grid
+    clean = np.full_like(image, 255)
+    clean[trace] = image[trace]
+    original = GraphROI(roi.signal, roi.position, roi.bbox, image.copy())
+    return PreprocessedGraph(
+        original=original, plot_bbox=plot, ruler_bbox=(0, y1 - 1, width, height),
+        color_mask=color, candidate_mask=candidate, grid_mask=grid, axis_mask=axes,
+        annotation_mask=annotations, removed_mask=removed, trace_mask=trace,
+        ambiguous_mask=ambiguous, clean=clean, parameters=parameters, warnings=warnings,
+    )
