@@ -2,7 +2,9 @@
 
 **Estado:** a Etapa 3 validou R01–R04 com 57 casos unitários e 14 ensaios
 com os anexos. O [Relatório 03](development_reports/03_correlation_tests.md)
-registra as execuções. Os casos do pipeline abaixo continuam planejados.
+registra as execuções. A Etapa 4 verificou R05 em 21 casos adicionais, com
+78 aprovações na suíte completa. Os resultados de V01–V02 estão no
+[Relatório 04](development_reports/04_segmentation.md).
 A preparação e as verificações preliminares constam nos
 [relatórios da Etapa 1](development_reports/01_project_setup.md) e
 [da Etapa 2](development_reports/02_correlation.md).
@@ -73,7 +75,7 @@ Para C06, a mesma convenção implica padding superior/esquerdo de 1 e
 inferior/direito de 0 numa máscara 2×2. O resultado observado em C05
 coincidiu com a matriz acima, calculada na Etapa 1.
 
-## Imagens e curvas: planejado para as Etapas 4–7
+## Imagens e curvas: Etapas 4–7
 
 ### Critérios da Etapa 4
 
@@ -96,7 +98,13 @@ Em sintéticos de geometria conhecida, exigir detecção exata e rejeição de
 entradas inválidas, vazias, com menos ou mais de três gráficos. Testar também
 margens brancas assimétricas, deslocamentos e redimensionamentos moderados.
 
-| Caso | Procedimento previsto | Critério / evidência |
+Na execução de V01–V02, a Figure1.png íntegra apresentou três caixas
+disjuntas e idênticas às referências independentes, com IoU 1,000, cobertura
+de 100% e erro zero. A inspeção dos PNGs confirmou os extremos dos traçados
+e as marcações temporais. Os 21 casos passaram, inclusive a resolução
+variada e os cenários de falha. Permanecem planejados V03–V12.
+
+| Caso | Procedimento | Critério / evidência |
 |---|---|---|
 | V01 Três regiões | Figure1.png e versões sintéticas com três quadros | exatamente três ROIs, ordem correta, sem recortes manuais no pipeline |
 | V02 Limites ROI | sobrepor caixas à imagem, revisar e comparar referência de avaliação | conter área útil sem perder extremos; documentar erro de borda em pixels |
