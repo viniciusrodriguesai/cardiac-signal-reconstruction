@@ -98,3 +98,22 @@ def test_rejects_ambiguous_vertical_order():
     boxes = ((6, 9, 77, 51), (87, 31, 158, 73), (21, 121, 110, 165))
     with pytest.raises(ValueError, match="sobreposição vertical"):
         segment_graphs(_draw_panels(boxes))
+
+
+@pytest.mark.parametrize("top,left", [(7, 63), (53, 3)])
+def test_translates_boxes_with_asymmetric_margins(synthetic_image, top, left):
+    padded = np.pad(synthetic_image, ((top, 19), (left, 31), (0, 0)), constant_values=255)
+    expected = tuple(
+        (x0 + left, y0 + top, x1 + left, y1 + top) for x0, y0, x1, y1 in SYNTHETIC_BOXES
+    )
+    regions = segment_graphs(padded)
+    assert tuple(roi.bbox for roi in regions) == expected
+    _assert_roi_contract(padded, regions)
+
+
+def test_detects_scaled_synthetic_geometry(synthetic_image):
+    scaled = synthetic_image.repeat(2, axis=0).repeat(2, axis=1)
+    expected = tuple(tuple(2 * edge for edge in box) for box in SYNTHETIC_BOXES)
+    regions = segment_graphs(scaled)
+    assert tuple(roi.bbox for roi in regions) == expected
+    _assert_roi_contract(scaled, regions)
