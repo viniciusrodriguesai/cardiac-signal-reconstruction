@@ -89,6 +89,50 @@ def _components(mask, connectivity=8):
     return stats[1:].tolist()
 
 
+def _color_study(result):
+    """Compara máscaras pontuais na plotagem e caracteriza o RGB original."""
+    x0, y0, x1, y1 = result.plot_bbox
+    interior = np.s_[y0:y1, x0:x1]
+    image = result.original.image
+    rgb = image[interior].astype(np.int16)
+    hsv = cv2.cvtColor(image[interior], cv2.COLOR_RGB2HSV)
+    hue, saturation, _ = hsv.transpose(2, 0, 1)
+    blue_excess = rgb[:, :, 2] - rgb[:, :, :2].max(axis=2)
+    masks = {
+        "trace": result.trace_mask[interior], "grid": result.grid_mask[interior],
+        "rejected_blue": (result.candidate_mask & ~result.trace_mask)[interior],
+    }
+    thresholds = {f"blue_excess_ge_{level}": blue_excess >= level for level in (1, 2, 8, 22)}
+    thresholds["hsv_100_140_s8"] = (hue >= 100) & (hue <= 140) & (saturation >= 8)
+    thresholds["saturation_ge_8"] = saturation >= 8
+    thresholds["mean_rgb_lt_235"] = rgb.mean(axis=2) < 235
+    rgb_values, counts = np.unique(image.reshape(-1, 3), axis=0, return_counts=True)
+    levels = np.argsort(-counts, kind="stable")[:5]
+    return {
+        "unique_rgb": len(counts),
+        "most_frequent_rgb": [
+            {"rgb": rgb_values[i].tolist(), "pixels": int(counts[i])} for i in levels
+        ],
+        "hsv_percentiles_5_50_95": {
+            name: np.quantile(hsv[mask], [.05, .50, .95], axis=0).round(1).tolist()
+            for name, mask in masks.items() if mask.any()
+        },
+        "thresholds_total_and_overlap_with_final_categories": {
+            name: {"pixels": int(mask.sum())} | {
+                category: int((mask & reference).sum()) for category, reference in masks.items()
+            }
+            for name, mask in thresholds.items()
+        },
+        "components_at_excess_8": {
+            str(connectivity): _components(blue_excess >= 8, connectivity)
+            for connectivity in (4, 8)
+        },
+        "pixels_per_trace_column_percentiles_5_50_95": np.quantile(
+            masks["trace"].sum(axis=0), [.05, .50, .95]
+        ).round(1).tolist(),
+    }
+
+
 def _measure(result, elapsed):
     """Mede suporte geométrico e contagens de decisão, sem inferir precisão oficial."""
     x0, y0, x1, y1 = result.plot_bbox
@@ -105,7 +149,9 @@ def _measure(result, elapsed):
         "plot_global_bbox": result.plot_global_bbox, "ruler_local_bbox": result.ruler_bbox,
         "ruler_global_bbox": [left + roi_x, top + roi_y, right + roi_x, bottom + roi_y],
         "plot_extreme_columns_local": [x0, x1 - 1],
-        "trace_extent_local_xyxy_inclusive": [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())],
+        "trace_extent_local_xyxy_inclusive": (
+            [int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max())] if xs.size else None
+        ),
         "trace_columns": int(columns.size), "plot_width": x1 - x0,
         "horizontal_coverage": float(columns.size / (x1 - x0)),
         "max_internal_gap_columns": int(gaps.max(initial=0)),
@@ -113,6 +159,7 @@ def _measure(result, elapsed):
         "connections_8_final": len(_components(trace)),
         "components_8_removed_blue": len(_components(removed_color)),
         "parameter_values": asdict(result.parameters), "warnings": result.warnings,
+        "color_study": _color_study(result),
         "pixels": {
             name: int(getattr(result, name).sum())
             for name in ("color_mask", "candidate_mask", "grid_mask", "axis_mask",
