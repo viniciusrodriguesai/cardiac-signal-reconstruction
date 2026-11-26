@@ -1,6 +1,6 @@
 # Requisitos e rastreabilidade
 
-Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 3.
+Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 4.
 A fonte de verdade é a especificação de duas páginas, lida integralmente e
 conferida visualmente.
 As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
@@ -24,8 +24,12 @@ Originais e derivados locais não devem ser publicados, mesmo neste repositório
 R01–R04 foram atendidos. A Etapa 3 executou 57 casos unitários e 14 ensaios
 com os anexos em resolução integral, conforme o
 [relatório da Etapa 3](development_reports/03_correlation_tests.md).
-R05–R12 continuam pendentes de implementação.
-O código comentado e o relatório desta função contribuem para R13 e R14.
+R05 foi atendido na Figure1.png oficial, com três regiões detectadas e
+verificadas no [relatório da Etapa 4](development_reports/04_segmentation.md).
+A suíte completa aprovou 78 testes, incluindo os 57 de correlação.
+R06–R12 continuam pendentes de implementação. A preservação da régua no
+recorte disponibiliza os dados visuais de entrada para R09.
+O código comentado e os relatórios das funções contribuem para R13 e R14.
 A comprovação desses dois requisitos para a entrega completa depende do pipeline.
 
 | ID | Obrigação verificável | Origem exata | Evidência observada ou prevista |
@@ -34,11 +38,11 @@ A comprovação desses dois requisitos para a entrega completa depende do pipeli
 | R02 | Implementação do zero, espacial, sem `scipy.signal.correlate2d`, `cv2.filter2D` ou substituto equivalente | E p. 1, Requisito 1 | Atendido. Quatro laços de multiplicação e soma em `src/correlation.py`, usados em todos os ensaios. |
 | R03 | Zero padding com preservação das dimensões originais | E p. 1, Requisito 1 | Atendido. Forma, âncora par, centro, bordas e cantos verificados na suíte e nos anexos. |
 | R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | Atendido. Sete máscaras em `Shapes.png` e sete em `testpat.1k.color2.tif`, ambos íntegros e processados integralmente. |
-| R05 | Isolar automaticamente Normal (a), Still (b) e VSD (c) | E p. 1, Requisito 2, item 1 | três ROIs identificadas sem recorte manual |
+| R05 | Isolar automaticamente Normal (a), Still (b) e VSD (c) | E p. 1, Requisito 2, item 1 | Atendido. Três ROIs RGB, sem sobreposição, na ordem oficial e com IoU 1,000 frente às referências independentes. |
 | R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | intermediários e avaliação da preservação da curva |
 | R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | remoção de S1, S2, systole, VSD, SM etc. |
 | R08 | Reduzir ruído/detectar bordas ou estrutura usando a correlação do grupo e máscaras apropriadas | E p. 1, Requisito 2, item 3 | chamada da correlação e justificativa das máscaras |
-| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | âncoras de calibração documentadas |
+| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | Pendente. As réguas temporais e as origens das ROIs estão disponíveis para a futura calibração. |
 | R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | coordenadas, sinal e escala de tempo auditáveis |
 | R11 | Áudio a 5.000 amostras/s, PCM de 16 bits, mono | E p. 1, Requisito 2, item 4 | cabeçalhos WAV lidos independentemente |
 | R12 | Salvar automaticamente normal.wav, still.wav e vsd.wav | E p. 1, Requisito 2, item 5 | arquivos gerados pelo código |
@@ -64,13 +68,13 @@ Não atribuir os itens desta seção a frases inexistentes na especificação.
 | U02 | Sem deep learning ou modelos de IA para extrair as curvas | U |
 | U03 | Sem recortes manuais na solução final; não fabricar experimentos | U, coerente com automação de E |
 | U04 | Python 3.11, módulos simples, testes e documentação em português | U |
-| U05 | A Etapa 1 se limitou à estrutura e às docstrings. A Etapa 2 foi autorizada para implementar a correlação. A autorização atual cobre os testes unitários, os ensaios nos anexos e a documentação da Etapa 3. | U |
+| U05 | As Etapas 1–3 cobriram preparação, correlação e validação. A autorização atual cobre a segmentação de painéis, suas verificações e a documentação da Etapa 4. Cada etapa posterior exige autorização própria. | U |
 | U06 | Versionamento atômico, pushes imediatos, repositório privado, originais ignorados | U; AGENTS.md |
 | U07 | Explicar eixo vertical invertido, lacunas e limites da resolução | U; necessidade matemática do mapeamento |
 | U08 | Produzir relatórios independentes de cada etapa e PDF acadêmico final imprimível | U, complementa R14–R21 |
 | D01 | Adotar âncora (floor(m/2), floor(n/2)) para máscara m × n, índices base zero | adotada na Etapa 2. Em 2 × 2, âncora (1,1) e margem extra acima e à esquerda |
 | D02 | Aceitar duas matrizes 2D finitas e usar float64 para produtos, acumulação e saída | adotada na Etapa 2. Imagens RGB serão convertidas ou separadas em canais pelo chamador |
-| D03 | Explorar separação de azul/cinza, projeções e componentes conexos | hipótese técnica após inspeção visual; sem resultado experimental |
+| D03 | Delimitar os painéis por componentes neutros de oito vizinhos e confirmar a distribuição do azul nas colunas | adotada na Etapa 4 após comparação com intensidade, cor, projeções e conectividade de quatro vizinhos |
 
 E proíbe explicitamente funções prontas de correlação. Não lista uma biblioteca
 obrigatória nem proíbe integralmente NumPy/OpenCV/Pillow. O uso auxiliar é uma
