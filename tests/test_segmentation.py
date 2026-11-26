@@ -70,3 +70,18 @@ def test_detection_is_reproducible(synthetic_image):
     assert first == second
     for left, right in zip(first, second, strict=True):
         np.testing.assert_array_equal(left.image, right.image)
+
+
+@pytest.mark.parametrize("shape", [(0, 5, 3), (1, 0, 3), (3, 3), (3, 3, 1), (3, 3, 4)])
+def test_rejects_empty_or_non_rgb_images(shape):
+    with pytest.raises(ValueError, match="forma"):
+        segment_graphs(np.zeros(shape, dtype=np.uint8))
+
+
+@pytest.mark.parametrize(
+    "image", [None, [[[0, 0, 0]]], np.zeros((5, 5, 3), dtype=np.float32)],
+    ids=["none", "list", "float32"],
+)
+def test_rejects_invalid_image_types(image):
+    with pytest.raises(TypeError, match="uint8"):
+        segment_graphs(image)
