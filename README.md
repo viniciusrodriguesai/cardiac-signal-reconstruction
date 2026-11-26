@@ -83,6 +83,7 @@ cardiac-signal-reconstruction/
 │   ├── waveforms/
 │   └── audio/
 ├── main.py
+├── pytest.ini
 ├── requirements.txt
 ├── .gitignore
 ├── AGENTS.md
@@ -174,6 +175,9 @@ que identifica a fase inicial. Compilação e imports são verificações do amb
 Ainda não há casos de teste: Pytest informa `no tests ran` e retorna código 5;
 isso **não significa testes aprovados**. O plano de casos futuros está em
 [docs/validation_plan.md](docs/validation_plan.md).
+O arquivo pytest.ini limita a descoberta à pasta tests/ e impede herdar a
+configuração de outro projeto em um diretório ancestral. Essa adição à estrutura
+solicitada foi motivada por uma interferência observada nesta máquina.
 
 ## Estado, limites e próximos passos
 
