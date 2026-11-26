@@ -1,0 +1,117 @@
+# Plano de validação
+
+**Estado:** casos funcionais apenas planejados. Nenhuma função de correlação,
+segmentação, filtragem, extração ou áudio existe na Etapa 1. A compilação e os
+imports verificam preparação, não comprovam requisitos funcionais.
+As execuções reais da preparação são registradas em
+[01_project_setup.md](development_reports/01_project_setup.md).
+
+## Política de evidências
+
+Usar Pytest nas etapas autorizadas; arrays pequenos com resultados calculados à
+mão são oráculos independentes. Não usar funções proibidas como oráculo ou
+implementação. Uma máscara assimétrica é necessária para detectar inversão.
+Separar sintéticos de imagens oficiais; guardar materiais e resultados em pastas
+ignoradas. Não exigir downloads durante os testes. Testes que precisem de anexo
+ausente devem indicar skip e motivo, nunca sucesso implícito.
+
+Definir tolerâncias e critérios antes de avaliar a saída final. Os limites abaixo
+são propostas de engenharia, sujeitos a justificativa na etapa correspondente;
+não foram fixados pelo professor. Guardar comando, versões, entradas, parâmetros,
+saída e hash do código de cada execução relevante. Não inventar métricas.
+
+## Correlação: planejado para as Etapas 2 e 3
+
+| Caso | Entrada/procedimento planejado | Resultado esperado / critério | Requisito |
+|---|---|---|---|
+| C01 Identidade | h=[1] e máscara 3×3 com centro 1 e demais 0 | saída igual à entrada em todos os pixels | R01 |
+| C02 Zeros | máscaras zero de tamanhos variados | saída inteiramente zero | R01 |
+| C03 Padding | I=[[1,2],[3,4]], h=ones(3,3) | todos os quatro valores são 10; formato 2×2 | R03 |
+| C04 Dimensões | imagens não quadradas, 1×N, N×1 e 1×1 | shape de saída igual ao de entrada | R03 |
+| C05 Assimetria | exemplo manual abaixo | distingue correlação de convolução e verifica bordas | R01–R03 |
+| C06 Máscaras pares | h 2×2 e 2×4, âncora proposta floor(dim/2) | concordância com soma manual; sem deslocamento ambíguo | U01 |
+| C07 Variação | 1×3, 3×1, 3×5, 5×3 e máscara maior que I | cálculo manual em pixels selecionados | R01 |
+| C08 Negativos | intensidades/coeficientes positivos e negativos | preservar sinal; sem truncamento ou uint8 wraparound | R01 |
+| C09 Precisão | frações, valores pequenos e grandes em float64 | comparação com rtol=1e-12, atol=1e-12 em casos pequenos bem condicionados | R01 |
+| C10 Linearidade | aI+bJ, máscara fixa | T(aI+bJ)≈aT(I)+bT(J), tolerância justificada | R01 |
+| C11 Não mutação | cópias da imagem e da máscara | entradas intactas após chamada | qualidade |
+| C12 Contrato | vazios, não 2D, tipos não numéricos, NaN/Inf | política explícita e erros úteis; definir antes dos testes | qualidade |
+| C13 Anexos | Shapes.png e testpat.1k.color2.tif | carregar, converter conforme contrato e aplicar máscaras, sem substituir correlação | R04 |
+
+Exemplo manual proposto para C05, ainda **não executado em função do projeto**:
+
+```text
+I = [[1, 2],       h = [[1, 2],      âncora = (1,1), índices base zero
+     [3, 4]]            [3, 4]]
+
+g(0,0) = 0*1 + 0*2 + 0*3 + 1*4 = 4
+g(0,1) = 0*1 + 0*2 + 1*3 + 2*4 = 11
+g(1,0) = 0*1 + 1*2 + 0*3 + 3*4 = 14
+g(1,1) = 1*1 + 2*2 + 3*3 + 4*4 = 30
+g = [[4,11],[14,30]]
+```
+
+Para C06, a mesma convenção implica padding superior/esquerdo de 1 e
+inferior/direito de 0 numa máscara 2×2. Confirmar isso na Etapa 2; não mudar
+o oráculo apenas para fazê-lo concordar com uma implementação incorreta.
+
+## Imagens e curvas: planejado para as Etapas 4–7
+
+| Caso | Procedimento previsto | Critério / evidência |
+|---|---|---|
+| V01 Três regiões | Figure1.png e versões sintéticas com três quadros | exatamente três ROIs, ordem correta, sem recortes manuais no pipeline |
+| V02 Limites ROI | sobrepor caixas à imagem, revisar e comparar referência de avaliação | conter área útil sem perder extremos; documentar erro de borda em pixels |
+| V03 Grade | sintético com curva conhecida + grade, depois imagem oficial | medir pixels de grade remanescentes e curva preservada; inspecionar cruzamentos |
+| V04 Textos/eixos | rótulos pretos e azuis, escalas, S1/S2/SM/VSD | rejeitar elementos gráficos preservando trechos conectados à curva |
+| V05 Preservação | comparar máscara extraída com curva sintética conhecida | precisão/recall de pixels e cobertura por coluna; tolerância ligada à espessura |
+| V06 Filtragem | impulso, constante e rampa; chamadas monitoradas | máscaras corretas e uso da correlação própria; efeitos de borda identificados |
+| V07 Extração | linha, senoide sintética e pico com múltiplos candidatos | erro vertical e continuidade; avaliar VSD separado, sem selecionar só a média |
+| V08 Eixo vertical | pontos acima/abaixo da linha de base | amplitude positiva acima; baseline e escala documentadas |
+| V09 Tempo | usar duas ou mais marcas x/t e verificar marcas intermediárias | α coerente em segundos/pixel; intervalos visuais de 0,5 s confirmados |
+| V10 Lacunas | remover pontos conhecidos de sintético | interpolação mantém observados; erro medido nas lacunas; rejeitar lacunas excessivas |
+| V11 Reamostragem | sinal de tempo conhecido e malha uniforme | passo 1/5000 s; não afirmar aumento de informação pelo maior N |
+| V12 Incerteza | variar localização em ±1 pixel | registrar impacto na amplitude e tempo, sem alegar fidelidade acústica original |
+
+Uma referência manual de avaliação, se criada em etapa autorizada, serve somente
+para medir o algoritmo; não poderá substituir o processamento automático final.
+Não há ground truth acústico neste conjunto. Inspeção visual é necessária, mas
+sozinha não deve ser chamada de medida objetiva de fidelidade sonora.
+
+## Áudio: planejado para a Etapa 8
+
+| Caso | Verificação futura | Critério |
+|---|---|---|
+| A01 Nomes | conferir diretório de saída após execução real | normal.wav, still.wav e vsd.wav |
+| A02 Taxa | abrir por wave e ler framerate | 5000 |
+| A03 Quantização | ler sampwidth e payload de limites/silêncio | 2 bytes por amostra, PCM assinado de 16 bits, sem overflow |
+| A04 Canais | ler nchannels | 1 |
+| A05 Compressão | ler comptype e formato | NONE / PCM |
+| A06 Duração | nframes/framerate e calibração de origem | erro ≤1/fs na convenção escolhida; justificar qualquer discrepância |
+| A07 Valores | reabrir amostras exportadas | finitos antes da conversão; payload little-endian; saturação e escala documentadas |
+| A08 Silêncio/extremos | séries zero e amplitudes máximas | zero preservado, sem divisão por zero ou inversão de sinal |
+
+Proposta de malha: intervalo [0,T), N=round(T·fs), t[n]=n/fs. Para T=0,5 s,
+N=2500 e duração do contêiner N/fs=0,5 s; a última amostra está em 0,4998 s.
+O intervalo entre primeira e última amostra é (N−1)/fs, não N/fs.
+Esta convenção ainda precisa ser adotada explicitamente na implementação.
+
+## Integração e entrega: planejado para as Etapas 9 e 10
+
+1. Executar o pipeline sem intervenções sobre originais íntegros; verificar três saídas.
+2. Comparar curva reconstruída em coordenadas de imagem com o original; reportar
+   cobertura, distância em pixels e falhas por classe, sem inventar sinal original.
+3. Comparar formas de onda normalizadas com política de escala explícita e registrar
+   escuta real dos três áudios, em volume adequado e sem finalidade diagnóstica.
+4. Repetir com mesma entrada/configuração; comparar arrays e hashes WAV quando
+   determinísticos; registrar versões transitivas, SO e comandos em ambiente limpo.
+5. Rodar suíte completa; nenhum caso ignorado será contado como aprovado.
+6. Auditar código para chamadas proibidas e intervenções manuais ocultas.
+7. Revisar PDF, intermediários acadêmicos, referências, impressão e requisitos R13–R23.
+
+## Verificação da preparação
+
+Na Etapa 1, executar compilação, imports das dependências e dos módulos, inspeção
+AST somente docstrings, pip check, abertura dos materiais, hashes, git check-ignore
+e comparação de HEAD local/remoto. Pytest pode retornar código 5 por não haver
+testes coletados: isso não é aprovação e é esperado para a estrutura documental.
+Resultados reais e comandos completos pertencem ao relatório da etapa.
