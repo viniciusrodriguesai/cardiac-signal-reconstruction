@@ -112,3 +112,21 @@ def test_linearidade_na_imagem():
 
     np.testing.assert_array_equal(combinada, esperado)
     np.testing.assert_array_equal(2 * resposta_a - 3 * resposta_b, esperado)
+
+
+@pytest.mark.parametrize("gravavel", [True, False], ids=["gravavel", "somente-leitura"])
+def test_preservacao_das_entradas(gravavel):
+    imagem = np.array([[1.0, 2.0], [3.0, 4.0]])[:, ::-1]
+    mascara = np.array([[1.0, 2.0], [3.0, 4.0]]).T
+    imagem.setflags(write=gravavel)
+    mascara.setflags(write=gravavel)
+    copia_imagem, copia_mascara = imagem.copy(), mascara.copy()
+
+    resposta = correlate2d(imagem, mascara)
+
+    np.testing.assert_array_equal(resposta, [[8, 8], [22, 25]])
+    np.testing.assert_array_equal(imagem, copia_imagem)
+    np.testing.assert_array_equal(mascara, copia_mascara)
+    assert imagem.flags.writeable == mascara.flags.writeable == gravavel
+    assert not np.shares_memory(resposta, imagem)
+    assert not np.shares_memory(resposta, mascara)
