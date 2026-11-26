@@ -4,8 +4,9 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Estado: Etapa 1 — preparação e estrutura inicial. Não há algoritmos
-implementados, pipeline executável nem áudios gerados.**
+**Estado: Etapa 2 concluída. A correlação 2D própria foi implementada e
+verificada preliminarmente com matrizes pequenas. A suíte formal e os ensaios
+com os anexos pertencem à Etapa 3.**
 
 O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
 Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
@@ -14,8 +15,8 @@ perfeita da gravação original nem sustenta diagnóstico médico.
 
 ## Funcionamento esperado
 
-1. Implementar correlação 2D não normalizada do zero, espacial, com zero padding
-   e tamanho de saída preservado; documentar âncora de máscaras pares.
+1. Usar a correlação 2D própria, implementada no domínio espacial, com zero
+   padding, máscaras pares ou ímpares e tamanho de saída preservado.
 2. Separar automaticamente os três gráficos e remover grade, eixos, escalas,
    textos e anotações, preservando as curvas.
 3. Aplicar filtros espaciais com a função própria; estudar Gaussiano e Sobel.
@@ -30,7 +31,7 @@ proveniência separada em [docs/requirements.md](docs/requirements.md).
 
 ## Tecnologias e compatibilidade
 
-Referência: Python 3.11, validado nesta etapa no Windows com Python 3.11.0.
+Referência: Python 3.11. A correlação foi verificada no Windows com Python 3.11.0.
 As dependências diretas estão fixadas em [requirements.txt](requirements.txt).
 
 | Biblioteca | Versão | Finalidade e limite acadêmico |
@@ -64,7 +65,8 @@ cardiac-signal-reconstruction/
 ├── docs/
 │   ├── references/           # originais e derivados locais, ignorados
 │   ├── development_reports/
-│   │   └── 01_project_setup.md
+│   │   ├── 01_project_setup.md
+│   │   └── 02_correlation.md
 │   ├── requirements.md
 │   ├── implementation_plan.md
 │   └── validation_plan.md
@@ -91,8 +93,9 @@ cardiac-signal-reconstruction/
 └── README.md
 ```
 
-Os módulos contêm somente docstrings com responsabilidades futuras. Todos os
-diretórios de dados, referências e resultados têm .gitkeep versionado. A licença
+A função disponível está em `src/correlation.py`. Os módulos das demais etapas
+descrevem as responsabilidades futuras. Os diretórios de dados, referências e
+resultados têm .gitkeep versionado. A licença
 MIT preexistente aplica-se ao código do projeto, sem conceder direitos sobre
 artigos ou materiais de terceiros, que não são incluídos no Git.
 
@@ -160,7 +163,19 @@ Não publicar originais, artigos ou intermediários sem autorização.
 
 ## Execução e verificações disponíveis
 
-Com o ambiente ativado:
+A partir da raiz do repositório, com o ambiente ativado, execute um exemplo
+da função implementada:
+
+```powershell
+python -c "from src.correlation import correlate2d; print(correlate2d([[1, 2], [3, 4]], [[1, 2], [3, 4]]))"
+```
+
+O resultado é `[[4.0, 11.0], [14.0, 30.0]]`. A função aceita matrizes 2D
+de imagem e máscara, usa âncora `(m // 2, n // 2)` e retorna `float64`.
+O contrato, os cálculos manuais e as verificações executadas estão no
+[relatório da Etapa 2](docs/development_reports/02_correlation.md).
+
+Para verificar a preparação do ambiente:
 
 ```text
 python main.py
@@ -170,11 +185,11 @@ python -c "import src.correlation, src.segmentation, src.preprocessing, src.filt
 python -m pytest -q
 ```
 
-`python main.py` encerra sem saída e sem criar arquivos: é somente uma docstring
-que identifica a fase inicial. Compilação e imports são verificações do ambiente.
-Ainda não há casos de teste: Pytest informa `no tests ran` e retorna código 5;
-isso **não significa testes aprovados**. O plano de casos futuros está em
-[docs/validation_plan.md](docs/validation_plan.md).
+`python main.py` encerra sem saída e sem criar arquivos. A função de correlação
+é usada diretamente por importação. Compilação e imports verificam o ambiente.
+O Pytest retornou código 5 na Etapa 1, com zero casos coletados. As verificações
+da Etapa 2 foram feitas fora do Pytest. A suíte prevista e os casos já
+verificados preliminarmente estão no [plano de validação](docs/validation_plan.md).
 O arquivo pytest.ini limita a descoberta à pasta tests/ e impede herdar a
 configuração de outro projeto em um diretório ancestral. Essa adição à estrutura
 solicitada foi motivada por uma interferência observada nesta máquina.
@@ -182,13 +197,15 @@ solicitada foi motivada por uma interferência observada nesta máquina.
 ## Estado, limites e próximos passos
 
 Etapa 1 contempla materiais locais, rastreabilidade, estrutura e ambiente.
-Todas as funcionalidades descritas em Funcionamento esperado estão pendentes.
+A Etapa 2 entrega o operador de correlação. O pipeline e os áudios são
+entregas das etapas seguintes.
 O artigo usou aquisição a 8.000 Hz e seleção manual; o trabalho exige 5.000 Hz
 e processamento automático. Não reproduzir os métodos do artigo fora do escopo.
 Os três gráficos mostram intervalos visuais de 0,5 s, ainda sem calibração automática.
 
-A próxima etapa recomendada é a correlação 2D, **aguardando autorização**.
-Consultar o [plano completo](docs/implementation_plan.md) e o
+A próxima etapa é validar formalmente a correlação e executar os ensaios com
+os anexos, mediante autorização. Consultar o
+[plano completo](docs/implementation_plan.md) e o
 [relatório da Etapa 1](docs/development_reports/01_project_setup.md).
 Haverá relatório independente por etapa, culminando em relatório acadêmico PDF
 para envio e impressão, com métodos, resultados reais, comparações e limitações.
