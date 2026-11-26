@@ -1,3 +1,4 @@
 # Python 3.11; direct dependencies pinned for the teaching baseline.
 # OpenCV 4.12 requires NumPy >=2,<2.3 on Python >=3.9.
 numpy==2.2.6
+opencv-python==4.12.0.88
