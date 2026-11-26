@@ -1,2 +1,202 @@
-# cardiac-signal-reconstruction
-Automated reconstruction of cardiac audio signals from waveform images using classical digital image processing techniques.
+# Reconstrução de sinais cardíacos a partir de imagens
+
+Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
+2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
+especificação oficial. Confirmar com o professor a data e o horário da apresentação.
+
+**Estado: Etapa 1 — preparação e estrutura inicial. Não há algoritmos
+implementados, pipeline executável nem áudios gerados.**
+
+O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
+Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
+forma de onda tem resolução limitada; ela não permite prometer recuperação
+perfeita da gravação original nem sustenta diagnóstico médico.
+
+## Funcionamento esperado
+
+1. Implementar correlação 2D não normalizada do zero, espacial, com zero padding
+   e tamanho de saída preservado; documentar âncora de máscaras pares.
+2. Separar automaticamente os três gráficos e remover grade, eixos, escalas,
+   textos e anotações, preservando as curvas.
+3. Aplicar filtros espaciais com a função própria; estudar Gaussiano e Sobel.
+4. Converter pixels em amplitude/tempo, interpolar lacunas justificadas e reamostrar.
+5. Exportar normal.wav, still.wav e vsd.wav, mono PCM de 16 bits a 5.000 Hz.
+
+É proibido substituir a correlação exigida por cv2.filter2D,
+scipy.signal.correlate2d ou equivalente. Não usar deep learning, IA para extrair
+curvas ou recortes manuais como solução final. Ler [AGENTS.md](AGENTS.md) antes
+de desenvolver. Os requisitos oficiais e as restrições adicionais têm
+proveniência separada em [docs/requirements.md](docs/requirements.md).
+
+## Tecnologias e compatibilidade
+
+Referência: Python 3.11, validado nesta etapa no Windows com Python 3.11.0.
+As dependências diretas estão fixadas em [requirements.txt](requirements.txt).
+
+| Biblioteca | Versão | Finalidade e limite acadêmico |
+|---|---|---|
+| NumPy | 2.2.6 | arrays, tipos e cálculos auxiliares; não substitui os laços de correlação |
+| OpenCV | 4.12.0.88 | leitura e operações auxiliares clássicas; não usar filter2D, Sobel/GaussianBlur prontos para cumprir a filtragem exigida |
+| Matplotlib | 3.10.7 | figuras de comparação e estudo; não extrai as curvas |
+| Pillow | 12.0.0 | abrir/verificar formatos e metadados; não faz a correlação do grupo |
+| Pytest | 8.4.2 | testes futuros, com oráculos independentes |
+| wave | biblioteca padrão | futura escrita/leitura de WAV; não adicionar ao requirements.txt |
+
+O OpenCV selecionado requer NumPy >=2,<2.3 em Python >=3.9; NumPy 2.2.6
+atende a isso. Todas as versões diretas selecionadas declaram suporte ao Python
+3.11 nos metadados do PyPI. A escolha é uma base fixa e compatível, sem exigir
+a versão mais recente. Consultas: [NumPy](https://pypi.org/project/numpy/2.2.6/),
+[OpenCV](https://pypi.org/project/opencv-python/4.12.0.88/),
+[Matplotlib](https://pypi.org/project/matplotlib/3.10.7/),
+[Pillow](https://pypi.org/project/pillow/12.0.0/) e
+[Pytest](https://pypi.org/project/pytest/8.4.2/).
+Dependências transitivas não estão travadas; o relatório registra as versões
+efetivamente instaladas. Reproduzir versões diretas não garante identidade
+bit a bit entre diferentes sistemas operacionais.
+
+## Estrutura
+
+```text
+cardiac-signal-reconstruction/
+├── data/
+│   ├── raw/                  # Figure1.png local e .gitkeep
+│   └── test_images/          # Shapes.png e testpat.1k.color2.tif locais
+├── docs/
+│   ├── references/           # originais e derivados locais, ignorados
+│   ├── development_reports/
+│   │   └── 01_project_setup.md
+│   ├── requirements.md
+│   ├── implementation_plan.md
+│   └── validation_plan.md
+├── src/
+│   ├── __init__.py
+│   ├── correlation.py
+│   ├── segmentation.py
+│   ├── preprocessing.py
+│   ├── filtering.py
+│   ├── signal_extraction.py
+│   └── audio_export.py
+├── tests/
+│   └── __init__.py
+├── outputs/
+│   ├── intermediate/
+│   ├── waveforms/
+│   └── audio/
+├── main.py
+├── requirements.txt
+├── .gitignore
+├── AGENTS.md
+├── LICENSE
+└── README.md
+```
+
+Os módulos contêm somente docstrings com responsabilidades futuras. Todos os
+diretórios de dados, referências e resultados têm .gitkeep versionado. A licença
+MIT preexistente aplica-se ao código do projeto, sem conceder direitos sobre
+artigos ou materiais de terceiros, que não são incluídos no Git.
+
+## Instalação e configuração
+
+No Windows/PowerShell, a partir da raiz:
+
+```powershell
+python --version
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+Nesta sessão, `python` já apontava para 3.11.0 e foi usado `python -m venv .venv`.
+A ativação é opcional: se o PowerShell bloquear o script de ativação, usar
+diretamente `.\.venv\Scripts\python.exe -m pip install -r requirements.txt`.
+Não é necessário mudar a política de execução global.
+
+No Linux, com Python 3.11 instalado:
+
+```bash
+python3.11 --version
+python3.11 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip check
+```
+
+Os comandos Linux são instruções; não foram executados nesta sessão Windows.
+Não há variáveis secretas, serviços pagos ou credenciais exigidas pelo pipeline.
+
+## Materiais oficiais: obtenção local
+
+Confirme o .gitignore antes de copiar qualquer arquivo. Baixe as versões originais
+pelos links autorizados e mantenha nomes e bytes intactos:
+
+| Material | Fonte | Destino local |
+|---|---|---|
+| Especificação | [Drive](https://drive.google.com/file/d/1JsPPJdiPAcjzo6NnVNN6LbLqCtfxAi-2/view) | docs/references/Especificacao_do_Trabalho_Pratico.pdf |
+| Figure1.png | [Drive](https://drive.google.com/file/d/19Njv37QERAqe_0tCCcmtF5CRKtFbHt2i/view) | data/raw/Figure1.png |
+| Imagens.rar | [Drive](https://drive.google.com/file/d/1wpg772GTR1Fi7yTv6XlaQtItMfAbkpus/view) | docs/references/Imagens.rar |
+| Artigo | [Drive](https://drive.google.com/file/d/1k4asY3dHNmMccDb6B3ncohwbzxR5YTz_/view) | docs/references/content_2011_2_30_60024.pdf |
+| Slides | [Drive](https://drive.google.com/file/d/1PidiE0T_w8pcDObM0srGZbg6xOGspKg_/view) | docs/references/PDI2026.2.pdf |
+
+Extrair Imagens.rar em data/test_images/. No Windows desta sessão funcionou:
+
+```powershell
+tar -tf docs/references/Imagens.rar
+tar -xf docs/references/Imagens.rar -C data/test_images
+git check-ignore -v data/raw/Figure1.png data/test_images/Shapes.png docs/references/Imagens.rar
+Get-FileHash -Algorithm SHA256 data/raw/Figure1.png
+```
+
+Em outros sistemas, verificar se o tar instalado suporta RAR ou usar um extrator
+compatível, inspecionando caminhos antes de extrair. Conteúdo esperado:
+Shapes.png e testpat.1k.color2.tif. Hashes/tamanhos estão no relatório.
+Se o acesso falhar em outra máquina, solicitar acesso ao responsável e colocar
+o arquivo no destino indicado; não criar substitutos fictícios.
+
+[Pasta do trabalho](https://drive.google.com/drive/folders/1WcjtFEn9VnPwrXGN6cb_j4kOSHgGEJr_)
+e [registro no Notion](https://app.notion.com/p/3e6c15ab763481aeaffee12fe799b0ef).
+Não publicar originais, artigos ou intermediários sem autorização.
+
+## Execução e verificações disponíveis
+
+Com o ambiente ativado:
+
+```text
+python main.py
+python -m compileall -q src tests main.py
+python -c "import numpy, cv2, matplotlib, PIL, pytest, wave"
+python -c "import src.correlation, src.segmentation, src.preprocessing, src.filtering, src.signal_extraction, src.audio_export"
+python -m pytest -q
+```
+
+`python main.py` encerra sem saída e sem criar arquivos: é somente uma docstring
+que identifica a fase inicial. Compilação e imports são verificações do ambiente.
+Ainda não há casos de teste: Pytest informa `no tests ran` e retorna código 5;
+isso **não significa testes aprovados**. O plano de casos futuros está em
+[docs/validation_plan.md](docs/validation_plan.md).
+
+## Estado, limites e próximos passos
+
+Etapa 1 contempla materiais locais, rastreabilidade, estrutura e ambiente.
+Todas as funcionalidades descritas em Funcionamento esperado estão pendentes.
+O artigo usou aquisição a 8.000 Hz e seleção manual; o trabalho exige 5.000 Hz
+e processamento automático. Não reproduzir os métodos do artigo fora do escopo.
+Os três gráficos mostram intervalos visuais de 0,5 s, ainda sem calibração automática.
+
+A próxima etapa recomendada é a correlação 2D, **aguardando autorização**.
+Consultar o [plano completo](docs/implementation_plan.md) e o
+[relatório da Etapa 1](docs/development_reports/01_project_setup.md).
+Haverá relatório independente por etapa, culminando em relatório acadêmico PDF
+para envio e impressão, com métodos, resultados reais, comparações e limitações.
+
+## Referências verificadas
+
+- LEONARDO. Introdução ao Processamento Digital de Imagens, 2026.2.
+  Especificação do Trabalho Prático, 2 p., entrega 30/11/2026. Arquivo oficial acima.
+- TOMAS, Božo; ZELENIKA, Darko; RONČEVIĆ, Željko; KRTALIĆ, Antonija.
+  Classification of Pathologic and Innocent Heart Murmur Based on Multimedia
+  Presentations of Acoustic Heart Signals. CONTENT 2011, p. 34–37.
+  IARIA, 2011. ISBN 978-1-61208-157-1. Dados conferidos no PDF fornecido.
+- Slides da disciplina: PDI2026.2.pdf, 465 páginas. Rodapé observado:
+  PDI/Leonardo V Batista. A autoria técnica embutida no PDF não foi usada
+  para atribuir coautoria; ver passagens relevantes em docs/requirements.md.
