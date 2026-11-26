@@ -183,3 +183,21 @@ def test_rejeita_entrada_invalida(argumento, origem, invalido, excecao, motivo):
 
     with pytest.raises(excecao, match=f"^{origem}.*{motivo}"):
         correlate2d(*entradas)
+
+
+@pytest.mark.parametrize(
+    ("vizinhanca", "horizontal", "vertical"),
+    [
+        pytest.param([[10, 10, 10]] * 3, 0, 0, id="constante"),
+        pytest.param([[0, 10, 10]] * 3, 0, 40, id="claro-a-direita"),
+        pytest.param([[10, 10, 10], [0, 10, 10], [0, 0, 10]], -30, 30, id="diagonal"),
+        pytest.param([[10, 10, 10], [10, 10, 10], [0, 0, 0]], -40, 0, id="escuro-abaixo"),
+        pytest.param([[10, 10, 0]] * 3, 0, -40, id="escuro-a-direita"),
+    ],
+)
+def test_sobel_no_centro_das_vizinhancas_dos_slides(vizinhanca, horizontal, vertical):
+    mascara_horizontal = [[-1, -2, -1], [0, 0, 0], [1, 2, 1]]
+    mascara_vertical = [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]]
+
+    assert correlate2d(vizinhanca, mascara_horizontal)[1, 1] == horizontal
+    assert correlate2d(vizinhanca, mascara_vertical)[1, 1] == vertical
