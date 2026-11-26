@@ -28,3 +28,25 @@ def test_mascara_de_zeros(forma):
     resposta = correlate2d(imagem, np.zeros(forma))
 
     np.testing.assert_array_equal(resposta, [[0, 0, 0], [0, 0, 0]])
+
+
+@pytest.mark.parametrize(
+    ("imagem", "mascara", "esperado"),
+    [
+        pytest.param([[-3, 2, 0]], [[-2]], [[6, -4, 0]], id="inteiros-com-sinal"),
+        pytest.param([[True, False]], [[True]], [[1, 0]], id="booleanos"),
+        pytest.param([[2.0 ** -500, 2.0 ** 500]], [[2.0]], [[2.0 ** -499, 2.0 ** 501]],
+                     id="escalas-float64"),
+    ],
+)
+def test_mascara_1x1(imagem, mascara, esperado):
+    resposta = correlate2d(imagem, mascara)
+
+    assert resposta.dtype == np.float64
+    np.testing.assert_array_equal(resposta, esperado)
+
+
+def test_produto_decimal_com_arredondamento():
+    resposta = correlate2d([[0.1]], [[0.2]])
+
+    np.testing.assert_allclose(resposta, [[0.02]], rtol=1e-12, atol=1e-12)
