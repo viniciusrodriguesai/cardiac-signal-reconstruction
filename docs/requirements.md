@@ -1,0 +1,133 @@
+# Requisitos e rastreabilidade
+
+Levantamento em 25/11/2026. **Nenhum algoritmo implementado.** A fonte de verdade
+é a especificação de duas páginas, lida integralmente e conferida visualmente.
+As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
+
+## Fontes consultadas
+
+| Código | Fonte | Armazenamento local e escopo da leitura |
+|---|---|---|
+| E | [Especificação oficial](https://drive.google.com/file/d/1JsPPJdiPAcjzo6NnVNN6LbLqCtfxAi-2/view) | docs/references/Especificacao_do_Trabalho_Pratico.pdf; pp. 1–2 completas |
+| F | [Figure1.png](https://drive.google.com/file/d/19Njv37QERAqe_0tCCcmtF5CRKtFbHt2i/view) | data/raw/Figure1.png; imagem completa, 707 × 867, RGB |
+| T | [Imagens.rar](https://drive.google.com/file/d/1wpg772GTR1Fi7yTv6XlaQtItMfAbkpus/view) | docs/references/Imagens.rar; dois arquivos extraídos em data/test_images/ |
+| A | [Tomas et al., CONTENT 2011](https://drive.google.com/file/d/1k4asY3dHNmMccDb6B3ncohwbzxR5YTz_/view) | docs/references/content_2011_2_30_60024.pdf; quatro páginas, paginação impressa 34–37 |
+| S | [Slides da disciplina](https://drive.google.com/file/d/1PidiE0T_w8pcDObM0srGZbg6xOGspKg_/view) | docs/references/PDI2026.2.pdf; 465 páginas; seleção relevante listada abaixo |
+| N | [Registro no Notion](https://app.notion.com/p/3e6c15ab763481aeaffee12fe799b0ef) | consulta somente de leitura; último ajuste indicado: 22/11/2026 |
+| U | Instruções do usuário nesta sessão | requisitos adicionais de engenharia e restrições, sem paginação oficial |
+
+Originais e derivados locais não devem ser publicados, mesmo neste repositório privado.
+
+## Exigências oficiais
+
+Todos os itens funcionais abaixo estão **pendentes de implementação**. A Etapa 1
+atende ao levantamento e planejamento, não comprova o funcionamento do pipeline.
+
+| ID | Obrigação verificável | Origem exata | Evidência futura de atendimento |
+|---|---|---|---|
+| R01 | Correlação bidimensional genérica, não normalizada, imagem I e máscara h arbitrária | E p. 1, §2, Requisito 1 | casos manuais e máscaras variadas |
+| R02 | Implementação do zero, espacial, sem correlate2d, filter2D ou substituto equivalente | E p. 1, Requisito 1 | revisão dos laços, multiplicações e somas |
+| R03 | Zero padding com preservação das dimensões originais | E p. 1, Requisito 1 | testes de bordas e formato |
+| R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | resultados reais em Shapes.png e testpat.1k.color2.tif |
+| R05 | Isolar automaticamente Normal (a), Still (b) e VSD (c) | E p. 1, Requisito 2, item 1 | três ROIs identificadas sem recorte manual |
+| R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | intermediários e avaliação da preservação da curva |
+| R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | remoção de S1, S2, systole, VSD, SM etc. |
+| R08 | Reduzir ruído/detectar bordas ou estrutura usando a correlação do grupo e máscaras apropriadas | E p. 1, Requisito 2, item 3 | chamada da correlação e justificativa das máscaras |
+| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | âncoras de calibração documentadas |
+| R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | coordenadas, sinal e escala de tempo auditáveis |
+| R11 | Áudio a 5.000 amostras/s, PCM de 16 bits, mono | E p. 1, Requisito 2, item 4 | cabeçalhos WAV lidos independentemente |
+| R12 | Salvar automaticamente normal.wav, still.wav e vsd.wav | E p. 1, Requisito 2, item 5 | arquivos gerados pelo código |
+| R13 | Entregar scripts comentados e organizados | E p. 2, §3, item 1 | código revisado e documentação |
+| R14 | Relatório detalha algoritmos e máscaras | E p. 2, §3, item 2 | fórmulas, parâmetros e justificativas |
+| R15 | Relatório apresenta original e intermediários: grade, texto/eixos e sinal limpo | E p. 2, §3, item 2 | imagens incluídas na entrega acadêmica autorizada |
+| R16 | Comparar três áudios pela forma de onda e resposta audível | E p. 2, §3, item 2 | gráficos comparativos e observações reais de escuta |
+| R17 | Entregar os três WAVs gerados | E p. 2, §3, item 3 | pacote final verificável |
+| R18 | Grupo de até cinco; envio dos nomes até 16/11/2026, assunto Equipe de PDI | E p. 2, Observação 1 | confirmação administrativa pela equipe; não enviada nesta sessão |
+| R19 | Apresentação na data/horário da equipe e relatório impresso | E p. 2, Observação 2 | confirmação de agenda e exemplar para impressão |
+| R20 | PDF e código enviados até início da primeira aula de apresentações | E p. 2, Observação 2 | entrega no canal definido pelo professor |
+| R21 | Relatório contém introdução com teoria/objetivos, materiais e métodos, resultados, discussão e conclusão | E p. 2, Observação 2 | relatório acadêmico final |
+| R22 | Todos conhecem o trabalho dos demais e comparecem à apresentação | E p. 2, Observação 3 | preparação coletiva e presença |
+| R23 | Prazo de entrega de 30/11/2026 | E p. 1, cabeçalho | planejamento; horário de apresentação ainda a confirmar |
+
+## Restrições adicionais do projeto e decisões propostas
+
+Não atribuir os itens desta seção a frases inexistentes na especificação.
+
+| ID | Regra/decisão | Proveniência |
+|---|---|---|
+| U01 | Não inverter a máscara; documentar centralização para dimensões pares | U; distinção apoiada por S pp. 285–289 |
+| U02 | Sem deep learning ou modelos de IA para extrair as curvas | U |
+| U03 | Sem recortes manuais na solução final; não fabricar experimentos | U, coerente com automação de E |
+| U04 | Python 3.11, módulos simples, testes e documentação em português | U |
+| U05 | Restrição desta sessão à Etapa 1; somente docstrings nos módulos | U |
+| U06 | Versionamento atômico, pushes imediatos, repositório privado, originais ignorados | U; AGENTS.md |
+| U07 | Explicar eixo vertical invertido, lacunas e limites da resolução | U; necessidade matemática do mapeamento |
+| U08 | Produzir relatórios independentes de cada etapa e PDF acadêmico final imprimível | U, complementa R14–R21 |
+| D01 | Propor âncora (floor(m/2), floor(n/2)) para máscara m × n, índices base zero | decisão a confirmar na Etapa 2; em 2 × 2, âncora (1,1) |
+| D02 | Propor acumulação float64; imagem inicialmente 2D em testes, política para RGB a definir | decisão técnica futura; E não define dtype nem canais |
+| D03 | Explorar separação de azul/cinza, projeções e componentes conexos | hipótese técnica após inspeção visual; sem resultado experimental |
+
+E proíbe explicitamente funções prontas de correlação. Não lista uma biblioteca
+obrigatória nem proíbe integralmente NumPy/OpenCV/Pillow. O uso auxiliar é uma
+escolha do projeto, não uma autorização ilimitada para substituir os requisitos.
+Gaussiano e Sobel aparecem como **exemplos** em E; o projeto planeja estudá-los e
+usar a função própria. Limiarização integra o objetivo de E p. 1.
+
+## Materiais: observações e divergências
+
+F tem curvas azuis, grade/eixos cinza e textos tanto azuis como escuros. Portanto,
+selecionar azul isoladamente não remove S1, S2, SM e VSD. As curvas cruzam a
+grade; apagar linhas inteiras pode destruir amostras. VSD é mais denso e há
+mais de um pixel candidato por coluna. As posições aproximadas dos gráficos
+não serão usadas como recortes fixos da solução final.
+
+Leitura visual das escalas: Normal 5,665–6,165 s; Still 1,345–1,845 s;
+VSD 1,085–1,585 s. Cada intervalo representa 0,500 s. Isto é observação do
+material, não calibração automática implementada nem precisão experimental.
+R09 exige mapear a duração; a precisão realizável deve considerar espessura
+do traço e legibilidade dos números. Não supor 8 s pela duração das gravações
+completas mencionada no artigo.
+
+A, p. 35 (PDF p. 2), relata aquisição em 8.000 Hz/16 bits/mono e seleção manual
+de sístoles. E exige 5.000 Hz e automação: prevalece E. Goertzel e gráficos
+tempo–frequência são contexto do artigo, não algoritmos obrigatórios de PDI.
+O trabalho reconstrói uma representação visual, não diagnostica pacientes.
+
+N repete 30/11 como prazo e registra agenda antiga em 09/11; confirmar com o
+professor dia e horário da apresentação e início da primeira aula. A informação
+de equipe 6 consta em N, mas a planilha não foi auditada independentemente.
+Não se pode afirmar que o e-mail de inscrição foi enviado.
+
+A pasta completa contém também uma imagem alternativa com 180.796 bytes e
+duplicatas nominais de RAR/artigo. Usar a Figure1.png explicitamente indicada
+pelo usuário (134.713 bytes); não substituir por variante sem comparação.
+
+## Conteúdos para estudar nos slides
+
+Páginas físicas do PDF: 124–127 (digitalização, amostragem, quantização),
+179 e 185 (limiarização), 191–199 (vizinhanças, média, correlação, extensão
+por zeros), 201–205 (suavização e Gaussiano), 223–230 (gradientes e Sobel),
+273–284 (correlação não normalizada e linearidade), 285–294 (convolução e
+diferença para correlação), 391 (intervalos entre amostras), 405–420
+(amostragem e exemplos de aliasing). Foram lidas essas passagens relevantes,
+não se afirma leitura integral das 465 páginas.
+
+Os exercícios sem extensão dos slides não substituem o zero padding de R03.
+A expressão máscaras convolucionais em S p. 226 não muda o operador exigido:
+S pp. 227–229 usa correlação no exemplo de Sobel. Não confundir correlação
+não normalizada com coeficiente estatístico normalizado (S pp. 260–270).
+
+## Dificuldades e estratégias a validar
+
+| Risco | Estratégia prevista | Limitação a registrar |
+|---|---|---|
+| Texto azul ligado à curva | contexto geométrico, componentes e continuidade | pode exigir mais de uma heurística clássica |
+| Curva interrompida por grade | conservar máscara original; interpolar somente lacunas justificadas | interpolação não recupera detalhe perdido |
+| Oscilações densas | examinar candidatos e continuidade por coluna | projeção mediana pode suavizar picos |
+| Tempo ilegível | localizar marcas e validar múltiplas âncoras | não alegar exatidão superior ao pixel |
+| RGB, tipos e bordas | explicitar contrato e conversão, float64 e âncora | zero padding muda resposta perto da borda |
+| Áudio visualmente reconstruído | normalização documentada, comparação temporal e escuta | sem áudio original não há erro de áudio verdadeiro mensurável |
+| Prazo próximo | priorizar requisitos e simplicidade | etapas futuras continuam exigindo autorização |
+
+Validação detalhada: [validation_plan.md](validation_plan.md).
+Sequência de desenvolvimento: [implementation_plan.md](implementation_plan.md).
