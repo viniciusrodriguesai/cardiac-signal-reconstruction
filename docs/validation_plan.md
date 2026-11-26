@@ -77,6 +77,25 @@ coincidiu com a matriz acima, calculada na Etapa 1.
 
 ## Imagens e curvas: Etapas 4–7
 
+### Critérios da Etapa 5 (V03–V05)
+
+- Compor camadas sintéticas independentes de curva, grade e outros elementos.
+  Desenhar a curva por cima e contar somente os pixels gráficos ainda visíveis.
+  Exigir recall e rejeição de gráficos de pelo menos 99% no caso limpo,
+  picos e vales exatos e cobertura de todas as colunas desenhadas.
+  Reportar precisão, F1 e IoU.
+- Nos casos difíceis, exigir preservação da curva conhecida. Testar fragmentos
+  desconectados, diagonais, ruído e margens assimétricas. Em contato ambíguo
+  de mesma cor, aceitar resíduos sinalizados para evitar cortar o traçado.
+- Na Figure1.png íntegra, exigir a ROI e a régua idênticas ao original,
+  pelo menos 99% de cobertura da largura detectada e lacunas internas de
+  até três colunas. Verificar picos, vales, oscilações, eixos, escalas e
+  anotações em cada painel por sobreposição e pontos de controle da imagem
+  original. Sem referência densa, reportar somente métricas descritivas.
+- Comparar duas execuções e cronometrar 30 chamadas por painel após
+  aquecimento, com as ROIs em memória. A suíte anterior deve continuar
+  aprovada.
+
 ### Critérios da Etapa 4
 
 Na Figure1.png íntegra, exigir três detecções em ordem Normal, Still e VSD,
