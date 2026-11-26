@@ -4,8 +4,8 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Estado: Etapa 3 concluída. A correlação 2D foi validada em 57 casos unitários
-e 14 ensaios com os dois anexos oficiais. R01–R04 atendidos.**
+**Estado: Etapa 4 concluída. A Figure1.png foi segmentada automaticamente em
+Normal, Still e VSD. A suíte passou com 78 testes. R01–R05 atendidos.**
 
 O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
 Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
@@ -36,7 +36,7 @@ As dependências diretas estão fixadas em [requirements.txt](requirements.txt).
 | Biblioteca | Versão | Finalidade e limite acadêmico |
 |---|---|---|
 | NumPy | 2.2.6 | arrays, tipos e cálculos auxiliares; não substitui os laços de correlação |
-| OpenCV | 4.12.0.88 | leitura e operações auxiliares clássicas; não usar filter2D, Sobel/GaussianBlur prontos para cumprir a filtragem exigida |
+| OpenCV | 4.12.0.88 | rotulagem de componentes conexos na segmentação; para a filtragem exigida, usar o operador de correlação do grupo |
 | Matplotlib | 3.10.7 | figuras de comparação e estudo; não extrai as curvas |
 | Pillow | 12.0.0 | abrir/verificar formatos e metadados; não faz a correlação do grupo |
 | Pytest | 8.4.2 | testes unitários, com oráculos independentes |
@@ -66,7 +66,8 @@ cardiac-signal-reconstruction/
 │   ├── development_reports/
 │   │   ├── 01_project_setup.md
 │   │   ├── 02_correlation.md
-│   │   └── 03_correlation_tests.md
+│   │   ├── 03_correlation_tests.md
+│   │   └── 04_segmentation.md
 │   ├── requirements.md
 │   ├── implementation_plan.md
 │   └── validation_plan.md
@@ -81,7 +82,9 @@ cardiac-signal-reconstruction/
 ├── tests/
 │   ├── __init__.py
 │   ├── test_correlation.py
-│   └── correlation_experiments.py
+│   ├── correlation_experiments.py
+│   ├── test_segmentation.py
+│   └── segmentation_experiments.py
 ├── outputs/
 │   ├── intermediate/
 │   ├── waveforms/
@@ -95,8 +98,8 @@ cardiac-signal-reconstruction/
 └── README.md
 ```
 
-A função disponível está em `src/correlation.py`. Os módulos das demais etapas
-descrevem as responsabilidades futuras. Os diretórios de dados, referências e
+As funções disponíveis estão em `src/correlation.py` e `src/segmentation.py`.
+Os módulos das etapas futuras descrevem suas responsabilidades. Os diretórios de dados, referências e
 resultados têm .gitkeep versionado. A licença
 MIT preexistente aplica-se ao código do projeto, sem conceder direitos sobre
 artigos ou materiais de terceiros, que não são incluídos no Git.
@@ -187,9 +190,9 @@ python -c "import src.correlation, src.segmentation, src.preprocessing, src.filt
 python -m pytest -q
 ```
 
-`python main.py` encerra sem saída e sem criar arquivos. A função de correlação
-é usada diretamente por importação. Compilação e imports verificam o ambiente.
-Os 57 casos unitários rodam com `python -m pytest -v` ou `python -m pytest -q`.
+`python main.py` encerra sem saída e sem criar arquivos. A correlação e a
+segmentação são usadas por importação. Compilação e imports verificam o ambiente.
+A suíte com 78 casos roda com `python -m pytest -v` ou `python -m pytest -q`.
 O `pytest.ini` limita a descoberta a `tests/`. O comando abaixo usa a
 `.venv` do Windows para reproduzir os 14 ensaios em resolução integral.
 
@@ -204,6 +207,23 @@ diretório local ignorado `outputs/intermediate/correlation_tests/`.
 Veja o [relatório da Etapa 3](docs/development_reports/03_correlation_tests.md)
 e o [plano de validação](docs/validation_plan.md).
 
+### Reproduzir a segmentação
+
+Com a Figure1.png oficial em `data/raw/`, execute:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_segmentation.py
+.\.venv\Scripts\python.exe -m tests.segmentation_experiments
+```
+
+`segment_graphs(image)` recebe uma matriz RGB `uint8` e retorna, de cima
+para baixo, Normal, Still e VSD. Cada objeto contém a caixa na imagem
+original, a posição, as dimensões e um recorte RGB. As caixas seguem
+`(x0, y0, x1, y1)` com limites finais exclusivos. O executor grava as
+evidências em `outputs/intermediate/segmentation/`, pasta local ignorada.
+Os testes que dependem do anexo são ignorados se ele estiver ausente.
+Veja o [relatório da Etapa 4](docs/development_reports/04_segmentation.md).
+
 ## Estado, limites e próximos passos
 
 Etapa 1 contempla materiais locais, rastreabilidade, estrutura e ambiente.
@@ -211,9 +231,10 @@ A Etapa 2 entrega o operador de correlação. O pipeline e os áudios são
 entregas das etapas seguintes.
 O artigo usou aquisição a 8.000 Hz e seleção manual; o trabalho exige 5.000 Hz
 e processamento automático. Não reproduzir os métodos do artigo fora do escopo.
-Os três gráficos mostram intervalos visuais de 0,5 s, ainda sem calibração automática.
+As ROIs preservam as réguas com intervalos visuais de 0,5 s. A calibração
+automática permanece planejada.
 
-A próxima etapa é a segmentação automática dos gráficos, mediante autorização.
+A próxima etapa é a remoção de grades, eixos, textos e anotações, mediante autorização.
 Consultar o
 [plano completo](docs/implementation_plan.md) e o
 [relatório da Etapa 1](docs/development_reports/01_project_setup.md).
