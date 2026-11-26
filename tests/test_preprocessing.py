@@ -205,3 +205,13 @@ def test_keeps_both_time_labels_in_an_independent_rgb_copy(scene):
 def test_rejects_invalid_inputs_or_missing_frame(entry, error):
     with pytest.raises(error):
         preprocess_graph(entry)
+
+
+@pytest.mark.parametrize("direction", [1, -1])
+def test_keeps_a_chain_of_disconnected_fragments_in_either_direction(scene, direction):
+    scene.trace.fill(0)
+    scene.trace[62, 20:23] = 1
+    scene.trace[62, 25:28] = 1
+    scene.trace[62, 30:221] = 1
+    scene.trace[:, 20:221] = scene.trace[:, 20:221][:, ::direction]
+    np.testing.assert_array_equal(preprocess_graph(scene.roi()).trace_mask, scene.trace)

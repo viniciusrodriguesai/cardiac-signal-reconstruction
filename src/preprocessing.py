@@ -185,12 +185,23 @@ def _select_trace(
     gap_y = max(1, round(height * parameters.fragment_height_fraction))
     remaining = [(label, box) for label, box in enumerate(stats.tolist()[1:], 1)
                  if not keep[label]]
-    for label, box in sorted(remaining, key=lambda item: -item[1][2]):
-        x, y, w, h, _ = box
-        vacant = ~retained[:, x:x+w].any(axis=0)
-        if vacant.sum() * 2 >= w and _near_component(labels, label, box, retained, gap_x, gap_y):
-            keep[label] = True
-            retained[y:y+h, x:x+w] |= labels[y:y+h, x:x+w] == label
+    remaining.sort(key=lambda item: -item[1][2])
+    # Uma extensão recém-aceita pode apoiar outro fragmento numa direção
+    # diferente da ordem de rotulagem. Reavalie até a máscara estabilizar.
+    while remaining:
+        deferred = []
+        for label, box in remaining:
+            x, y, w, h, _ = box
+            vacant = ~retained[:, x:x+w].any(axis=0)
+            if vacant.sum() * 2 < w:
+                continue
+            if _near_component(labels, label, box, retained, gap_x, gap_y):
+                retained[y:y+h, x:x+w] |= labels[y:y+h, x:x+w] == label
+            else:
+                deferred.append((label, box))
+        if len(deferred) == len(remaining):
+            break
+        remaining = deferred
 
     # Uma ramificação pode pertencer a texto em contato ou a uma oscilação real.
     # Sinalizamos colunas que contêm dois segmentos separados verticalmente.
