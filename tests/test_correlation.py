@@ -50,3 +50,15 @@ def test_produto_decimal_com_arredondamento():
     resposta = correlate2d([[0.1]], [[0.2]])
 
     np.testing.assert_allclose(resposta, [[0.02]], rtol=1e-12, atol=1e-12)
+
+
+def test_centro_bordas_e_cantos_de_imagem_constante():
+    imagem = np.full((3, 4), 2)
+    mascara = np.ones((3, 3))
+    # O canto recebe 4 pixels válidos, a borda 6 e o interior 9.
+    esperado = [[8, 12, 12, 8], [12, 18, 18, 12], [8, 12, 12, 8]]
+
+    resposta = correlate2d(imagem, mascara)
+
+    assert resposta.shape == imagem.shape
+    np.testing.assert_array_equal(resposta, esperado)
