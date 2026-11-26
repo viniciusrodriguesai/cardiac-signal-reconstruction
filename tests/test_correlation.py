@@ -73,3 +73,28 @@ def test_orientacao_e_ancora_da_mascara_2x2():
     resposta = correlate2d(imagem, mascara)
 
     np.testing.assert_array_equal(resposta, esperado)
+
+
+@pytest.mark.parametrize(
+    ("imagem", "mascara", "esperado"),
+    [
+        pytest.param(
+            [[1, 2, 3], [4, 5, 6]], [[1, 0, 0, -1], [2, 0, 3, 0]],
+            [[3, 6, 11], [10, 12, 27]], id="mascara-2x4",
+        ),
+        pytest.param(
+            [[1.5, -2, 0.5], [3, 0.25, -1]], [[0.5, -1, 2], [-2, 0.25, 1.5]],
+            [[-2.625, -2.75, 4.125], [-4.375, -3.6875, -2.25]], id="mascara-2x3",
+        ),
+        pytest.param([[1, 2, 4]], [[-1, 0, 2]], [[4, 7, -2]], id="imagem-1xN"),
+        pytest.param([[1], [2], [4]], [[-1], [0], [2]], [[4], [7], [-2]], id="imagem-Nx1"),
+        pytest.param([[1, 2], [3, 4]], np.ones((3, 5)), [[10, 10], [10, 10]], id="mascara-3x5"),
+        pytest.param([[1, 2], [3, 4]], np.ones((5, 3)), [[10, 10], [10, 10]], id="mascara-5x3"),
+        pytest.param([[7]], [[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[35]], id="imagem-1x1"),
+    ],
+)
+def test_mascaras_retangulares_e_imagens_degeneradas(imagem, mascara, esperado):
+    resposta = correlate2d(imagem, mascara)
+
+    assert resposta.shape == np.shape(imagem)
+    np.testing.assert_array_equal(resposta, esperado)
