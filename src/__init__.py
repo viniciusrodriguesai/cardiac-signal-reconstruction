@@ -1,4 +1,4 @@
-"""Pacote do futuro pipeline didático de reconstrução de sinais cardíacos.
+"""Módulos didáticos para reconstrução de sinais cardíacos a partir de imagens.
 
-Etapa 1: somente organização e documentação, sem algoritmos implementados.
+A correlação bidimensional está disponível em `src.correlation`.
 """
