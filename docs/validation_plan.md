@@ -1,10 +1,10 @@
 # Plano de validação
 
-**Estado:** casos funcionais apenas planejados. Nenhuma função de correlação,
-segmentação, filtragem, extração ou áudio existe na Etapa 1. A compilação e os
-imports verificam preparação, não comprovam requisitos funcionais.
-As execuções reais da preparação são registradas em
-[01_project_setup.md](development_reports/01_project_setup.md).
+**Estado:** correlação implementada e verificada preliminarmente na Etapa 2.
+A suíte formal, os ensaios nos anexos e os demais casos do pipeline são
+planejados. As execuções estão no
+[relatório da Etapa 2](development_reports/02_correlation.md) e as verificações
+do ambiente no [relatório da Etapa 1](development_reports/01_project_setup.md).
 
 ## Política de evidências
 
@@ -20,7 +20,22 @@ são propostas de engenharia, sujeitos a justificativa na etapa correspondente;
 não foram fixados pelo professor. Guardar comando, versões, entradas, parâmetros,
 saída e hash do código de cada execução relevante. Não inventar métricas.
 
-## Correlação: planejado para as Etapas 2 e 3
+## Correlação — verificações preliminares e validação formal
+
+Na Etapa 2, as verificações pontuais usaram oráculos manuais. Executou-se a
+amostra preliminar de C01–C09 e C11–C12, com a cobertura limitada abaixo.
+Os casos e ampliações previstos na tabela são a referência da suíte da Etapa 3.
+
+| Cobertura preliminar registrada | Execução na Etapa 2 |
+|---|---|
+| C01–C03 | Identidades 1×1 e 3×3, máscara zero 2×2 e soma de borda 3×3 sobre imagem 2×2. |
+| C04–C07 | Dimensão verificada em cada comparação, incluindo imagem 2×3 e 1×1. Máscaras 2×2 assimétrica, 2×3 e 3×3 maior que a imagem. |
+| C08–C09 | Sinais e frações, o produto de dois valores uint8 de 255 e o arredondamento de 0,1 × 0,2. |
+| C11–C12 | Entradas somente leitura preservadas. Rejeições de matriz vazia, formas inválidas, texto, complexo, NaN, infinito e overflow. |
+
+C10 (linearidade) e C13 (imagens anexas) ficam para a Etapa 3. Também
+ficam para essa etapa a parametrização e as variações ainda não verificadas,
+como imagens 1×N e N×1 e máscara 2×4.
 
 | Caso | Entrada/procedimento planejado | Resultado esperado / critério | Requisito |
 |---|---|---|---|
@@ -29,16 +44,16 @@ saída e hash do código de cada execução relevante. Não inventar métricas.
 | C03 Padding | I=[[1,2],[3,4]], h=ones(3,3) | todos os quatro valores são 10; formato 2×2 | R03 |
 | C04 Dimensões | imagens não quadradas, 1×N, N×1 e 1×1 | shape de saída igual ao de entrada | R03 |
 | C05 Assimetria | exemplo manual abaixo | distingue correlação de convolução e verifica bordas | R01–R03 |
-| C06 Máscaras pares | h 2×2 e 2×4, âncora proposta floor(dim/2) | concordância com soma manual; sem deslocamento ambíguo | U01 |
+| C06 Máscaras pares | h 2×2 e 2×4, âncora adotada floor(dim/2) | concordância com soma manual e alinhamento documentado | U01 |
 | C07 Variação | 1×3, 3×1, 3×5, 5×3 e máscara maior que I | cálculo manual em pixels selecionados | R01 |
 | C08 Negativos | intensidades/coeficientes positivos e negativos | preservar sinal; sem truncamento ou uint8 wraparound | R01 |
 | C09 Precisão | frações, valores pequenos e grandes em float64 | comparação com rtol=1e-12, atol=1e-12 em casos pequenos bem condicionados | R01 |
 | C10 Linearidade | aI+bJ, máscara fixa | T(aI+bJ)≈aT(I)+bT(J), tolerância justificada | R01 |
 | C11 Não mutação | cópias da imagem e da máscara | entradas intactas após chamada | qualidade |
-| C12 Contrato | vazios, não 2D, tipos não numéricos, NaN/Inf | política explícita e erros úteis; definir antes dos testes | qualidade |
+| C12 Contrato | vazios, não 2D, irregulares, tipos incompatíveis, NaN/Inf e overflow | classes e mensagens conforme o contrato documentado na Etapa 2 | qualidade |
 | C13 Anexos | Shapes.png e testpat.1k.color2.tif | carregar, converter conforme contrato e aplicar máscaras, sem substituir correlação | R04 |
 
-Exemplo manual proposto para C05, ainda **não executado em função do projeto**:
+Oráculo manual de C05, conferido na função durante a Etapa 2:
 
 ```text
 I = [[1, 2],       h = [[1, 2],      âncora = (1,1), índices base zero
@@ -52,8 +67,8 @@ g = [[4,11],[14,30]]
 ```
 
 Para C06, a mesma convenção implica padding superior/esquerdo de 1 e
-inferior/direito de 0 numa máscara 2×2. Confirmar isso na Etapa 2; não mudar
-o oráculo apenas para fazê-lo concordar com uma implementação incorreta.
+inferior/direito de 0 numa máscara 2×2. O resultado observado em C05
+coincidiu com a matriz acima, calculada na Etapa 1.
 
 ## Imagens e curvas: planejado para as Etapas 4–7
 
