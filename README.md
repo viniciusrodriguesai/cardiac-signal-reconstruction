@@ -4,8 +4,9 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Estado: Etapa 4 concluída. A Figure1.png foi segmentada automaticamente em
-Normal, Still e VSD. A suíte passou com 78 testes. R01–R05 atendidos.**
+**Etapa 5 concluída para a Figure1.png. Normal, Still e VSD foram segmentados
+e limpos automaticamente. A suíte passou com 103 testes. R01–R07 atendidos
+no escopo verificado.**
 
 O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
 Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
@@ -84,7 +85,9 @@ cardiac-signal-reconstruction/
 │   ├── test_correlation.py
 │   ├── correlation_experiments.py
 │   ├── test_segmentation.py
-│   └── segmentation_experiments.py
+│   ├── segmentation_experiments.py
+│   ├── test_preprocessing.py
+│   └── preprocessing_experiments.py
 ├── outputs/
 │   ├── intermediate/
 │   ├── waveforms/
@@ -98,8 +101,8 @@ cardiac-signal-reconstruction/
 └── README.md
 ```
 
-As funções disponíveis estão em `src/correlation.py` e `src/segmentation.py`.
-Os módulos das etapas futuras descrevem suas responsabilidades. Os diretórios de dados, referências e
+As funções disponíveis estão em `src/correlation.py`, `src/segmentation.py` e
+`src/preprocessing.py`. Os módulos das etapas futuras descrevem suas responsabilidades. Os diretórios de dados, referências e
 resultados têm .gitkeep versionado. A licença
 MIT preexistente aplica-se ao código do projeto, sem conceder direitos sobre
 artigos ou materiais de terceiros, que não são incluídos no Git.
@@ -192,7 +195,7 @@ python -m pytest -q
 
 `python main.py` encerra sem saída e sem criar arquivos. A correlação e a
 segmentação são usadas por importação. Compilação e imports verificam o ambiente.
-A suíte com 78 casos roda com `python -m pytest -v` ou `python -m pytest -q`.
+A suíte com 103 casos roda com `python -m pytest -v` ou `python -m pytest -q`.
 O `pytest.ini` limita a descoberta a `tests/`. O comando abaixo usa a
 `.venv` do Windows para reproduzir os 14 ensaios em resolução integral.
 
@@ -224,6 +227,27 @@ evidências em `outputs/intermediate/segmentation/`, pasta local ignorada.
 Os testes que dependem do anexo são ignorados se ele estiver ausente.
 Veja o [relatório da Etapa 4](docs/development_reports/04_segmentation.md).
 
+### Reproduzir a limpeza dos gráficos
+
+Com o anexo oficial em `data/raw/`, a partir da raiz:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q tests/test_preprocessing.py
+.\.venv\Scripts\python.exe -m tests.preprocessing_experiments
+```
+
+`preprocess_graph(roi)` recebe cada `GraphROI` de `segment_graphs`.
+O resultado contém o traçado RGB limpo, a cópia da ROI original, as máscaras
+booleanas, as caixas locais e globais, e a régua RGB. Projeções localizam a
+plotagem e a grade. Componentes conexos distinguem os rótulos azuis do traçado.
+
+O executor confere o SHA-256, grava os PNGs e o JSON na pasta local ignorada
+`outputs/intermediate/preprocessing/` e gera `comparison.png`. Nas sobreposições,
+verde indica preservado, vermelho indica removido e laranja sinaliza incerteza.
+A série temporal será tratada na Etapa 7. O teste sintético de contato preserva
+texto e curva se formam um componente ambíguo.
+Veja o [relatório da Etapa 5](docs/development_reports/05_graphical_elements_removal.md).
+
 ## Estado, limites e próximos passos
 
 Etapa 1 contempla materiais locais, rastreabilidade, estrutura e ambiente.
@@ -234,7 +258,8 @@ e processamento automático. Não reproduzir os métodos do artigo fora do escop
 As ROIs preservam as réguas com intervalos visuais de 0,5 s. A calibração
 automática permanece planejada.
 
-A próxima etapa é a remoção de grades, eixos, textos e anotações, mediante autorização.
+A próxima etapa do plano é a filtragem espacial com a correlação do grupo,
+mediante autorização.
 Consultar o
 [plano completo](docs/implementation_plan.md) e o
 [relatório da Etapa 1](docs/development_reports/01_project_setup.md).
