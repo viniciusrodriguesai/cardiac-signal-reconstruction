@@ -1,13 +1,21 @@
 """Valida o isolamento dos painéis sem usar as saídas como referência."""
 
+from hashlib import sha256
+from pathlib import Path
+
 import numpy as np
 import pytest
+from PIL import Image
 
 from src.segmentation import segment_graphs
 
 
 SYNTHETIC_BOXES = ((18, 9, 150, 59), (8, 75, 146, 126), (21, 140, 155, 184))
 EXPECTED_SIGNALS = ("normal", "still", "vsd")
+FIGURE_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "Figure1.png"
+FIGURE_SHA256 = "46fe30af0540d037fb0fb5266dce99c4dcdab4a5a9a74762a247bde34b82439b"
+# Referências medidas pela transição painel/margem da figura original.
+REFERENCE_BOXES = ((10, 5, 701, 248), (10, 276, 701, 504), (9, 531, 700, 759))
 
 
 def _draw_panels(boxes):
@@ -117,3 +125,37 @@ def test_detects_scaled_synthetic_geometry(synthetic_image):
     regions = segment_graphs(scaled)
     assert tuple(roi.bbox for roi in regions) == expected
     _assert_roi_contract(scaled, regions)
+
+
+@pytest.fixture(scope="module")
+def official_image():
+    """Carrega o anexo local e verifica sua identidade antes de usá-lo."""
+    if not FIGURE_PATH.is_file():
+        pytest.skip("Figure1.png oficial não está instalada em data/raw/.")
+    assert sha256(FIGURE_PATH.read_bytes()).hexdigest() == FIGURE_SHA256
+    with Image.open(FIGURE_PATH) as figure:
+        assert figure.format == "PNG"
+        assert figure.mode == "RGB"
+        return np.array(figure)
+
+
+def test_official_panels_match_reference_and_preserve_original(official_image):
+    original = official_image.copy()
+    first = segment_graphs(official_image)
+    second = segment_graphs(official_image)
+    _assert_roi_contract(original, first)
+    _assert_roi_contract(original, second)
+    assert first == second
+    np.testing.assert_array_equal(official_image, original)
+
+    for region, reference in zip(first, REFERENCE_BOXES, strict=True):
+        x0, y0, x1, y1 = region.bbox
+        rx0, ry0, rx1, ry1 = reference
+        intersection = max(0, min(x1, rx1) - max(x0, rx0)) * max(
+            0, min(y1, ry1) - max(y0, ry0)
+        )
+        reference_area = (rx1 - rx0) * (ry1 - ry0)
+        union = region.width * region.height + reference_area - intersection
+        assert intersection / union >= 0.99
+        assert intersection / reference_area >= 0.99
+        assert all(abs(a - b) <= 2 for a, b in zip(region.bbox, reference, strict=True))
