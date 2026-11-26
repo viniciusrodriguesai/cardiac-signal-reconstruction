@@ -1,0 +1,199 @@
+# Plano completo de desenvolvimento
+
+Somente a **Etapa 1** foi autorizada nesta sessão. Todas as etapas 2–10 abaixo
+são planejamento. Uma etapa só começa após autorização explícita; consultar
+AGENTS.md, requisitos e relatórios anteriores antes de trabalhar.
+
+Os IDs R e U referem-se a [requirements.md](requirements.md). Cada etapa terá
+relatório próprio em development_reports/, com comandos, teoria, resultados
+reais, decisões, limitações, Git e preparação para defesa. Alterações pequenas
+independentes exigem commit Conventional Commits em inglês e push imediato.
+
+## 1. Preparação do ambiente e estrutura inicial
+
+- **Objetivo:** obter e preservar materiais, entender exigências e criar base didática.
+- **Requisitos:** R01–R23 levantados; U04–U08 aplicados à preparação.
+- **Arquivos:** AGENTS.md, README.md, .gitignore, requirements.txt, main.py,
+  docstrings de src/, tests/__init__.py, docs/ e .gitkeep.
+- **Algoritmos previstos:** nenhum nesta etapa; somente inspeção de arquivos.
+- **Teoria:** distinguir imagem, curva e sinal; conceitos de correlação e áudio.
+- **Dependências:** Git/GitHub, Python 3.11, materiais e bibliotecas declaradas.
+- **Verificações:** integridade, hashes, imports, compilação, AST somente docstrings,
+  proteção de originais e sincronização de HEAD.
+- **Conclusão:** documentação, ambiente e materiais verificados; pendências explícitas.
+- **Riscos:** acesso aos anexos, diferenças de versão, datas de apresentação.
+- **Entregáveis:** estrutura inicial e 01_project_setup.md; nenhum WAV.
+- **Domínio da equipe:** ambiente virtual, dependências, Git e limites do escopo.
+
+## 2. Implementação da correlação bidimensional
+
+- **Objetivo:** implementar a operação espacial exigida, com contrato inequívoco.
+- **Requisitos:** R01–R03, U01, U04.
+- **Arquivos:** src/correlation.py; 02_correlation.md; requisitos se houver decisão nova.
+- **Algoritmo previsto:** percorrer cada pixel e a máscara, multiplicar e acumular
+  elementos da vizinhança com valores externos iguais a zero; nunca inverter h.
+- **Teoria:** produto interno de Frobenius, soma dupla, âncora, linearidade, bordas,
+  diferença entre correlação e convolução; S pp. 191–199, 273–294.
+- **Dependências:** Etapa 1; NumPy para representar arrays e tipos, sem correlator pronto.
+- **Verificações:** conferir manualmente casos pequenos antes de aceitar implementação;
+  suíte formal pertence à Etapa 3. Definir entradas vazias, NaN, dtype e canais.
+- **Conclusão:** documentação do contrato, dimensões preservadas, máscara não invertida,
+  suporte a máscaras pares/retangulares e resultado numérico inspecionado.
+- **Riscos:** off-by-one, overflow de uint8, tipo inadequado e bordas assimétricas.
+- **Entregáveis:** função e relatório com exemplo calculado à mão e custo O(HWmn).
+- **Domínio:** índices de arrays, laços, padding e acumulação em ponto flutuante.
+
+## 3. Testes unitários da correlação
+
+- **Objetivo:** comprovar propriedades e casos de borda sem depender de filtro pronto.
+- **Requisitos:** R01–R04.
+- **Arquivos:** tests/test_correlation.py; 03_correlation_tests.md; imagens locais.
+- **Algoritmos previstos:** casos parametrizados e oráculos calculados manualmente;
+  fixtures sintéticas pequenas, sem fabricação de resultados experimentais.
+- **Teoria:** identidade, máscara zero, linearidade, tolerância absoluta/relativa.
+- **Dependências:** Etapa 2; Pytest, NumPy, Pillow/OpenCV para ler anexos.
+- **Testes:** matriz assimétrica, máscara 1×1, ímpar/par, retangular, maior que a
+  imagem, negativos, decimais, bordas e preservação de entrada.
+- **Conclusão:** casos documentados e execução real aprovada, incluindo anexos
+  Shapes.png e testpat.1k.color2.tif após contrato de canais/conversão.
+- **Riscos:** testar convolução por engano com máscara simétrica; testes espelhando bugs.
+- **Entregáveis:** suíte e evidências reais; nenhum resultado de pipeline presumido.
+- **Domínio:** regressão, assertions, oráculos independentes e leitura de falhas.
+
+## 4. Segmentação automática dos gráficos
+
+- **Objetivo:** localizar as três áreas úteis e associá-las às classes corretas.
+- **Requisitos:** R05, R09, U03.
+- **Arquivos:** src/segmentation.py, tests/test_segmentation.py,
+  outputs/intermediate/ local, 04_segmentation.md.
+- **Algoritmos candidatos:** projeções de pixels, intervalos separados por espaços
+  horizontais e componentes conexos; selecionar após experimentos autorizados.
+- **Teoria:** ROI, conectividade, projeção, caixas delimitadoras e coordenadas locais/globais.
+- **Dependências:** Etapas 1–3; imagem oficial, NumPy e funções auxiliares permitidas.
+- **Testes:** detectar exatamente três regiões, ordem a/b/c, conteúdo útil e ausência
+  de sobreposição; perturbações sintéticas documentadas e teste da imagem oficial.
+- **Conclusão:** ROIs obtidas sem edição manual; coordenadas e critério registrados.
+- **Riscos:** letras e legenda confundidas com regiões; limites diferentes de cada quadro.
+- **Entregáveis:** segmentação automática, visualização local auditável e relatório.
+- **Domínio:** diferença entre inspecionar manualmente e automatizar a decisão final.
+
+## 5. Remoção de grades, textos e eixos
+
+- **Objetivo:** preservar os traços e rejeitar os demais elementos gráficos.
+- **Requisitos:** R06–R07, R15, U07.
+- **Arquivos:** src/preprocessing.py, tests/test_preprocessing.py,
+  outputs/intermediate/ local, 05_graphical_elements_removal.md.
+- **Algoritmos candidatos:** limiarização de intensidade/cor, detecção de linhas,
+  geometria de componentes e critérios de continuidade; avaliar antes de escolher.
+- **Teoria:** RGB/HSV, máscaras binárias, limiares, operações de conjuntos e morfologia
+  somente se necessária e academicamente justificada; S pp. 179–185.
+- **Dependências:** ROIs da Etapa 4; ferramentas auxiliares não podem substituir R02/R08.
+- **Testes:** sintéticos com grade/textos e curva conhecida; inspeção de interseções e
+  medidas de retenção da curva e rejeição de elementos em referência de avaliação.
+- **Conclusão:** intermediários permitem observar o que foi removido; falhas conhecidas
+  quantificadas; rótulos azuis tratados além da seleção de cor.
+- **Riscos:** remover picos e cruzamentos ou manter texto conectado ao sinal.
+- **Entregáveis:** máscaras, parâmetros, imagens locais e relatório com limitações.
+- **Domínio:** limiarização, falsos positivos/negativos e preservação de informação.
+
+## 6. Filtragem espacial
+
+- **Objetivo:** aplicar suavização/detecção de estrutura com a correlação do grupo.
+- **Requisitos:** R08, R14–R15.
+- **Arquivos:** src/filtering.py, tests/test_filtering.py, 06_spatial_filtering.md.
+- **Algoritmos previstos:** construir máscara gaussiana discreta e máscaras Sobel,
+  correlacionar e interpretar respostas; definir ordem em relação à limpeza por evidência.
+- **Teoria:** Gaussiana 2D, soma unitária para suavização, derivadas discretas,
+  soma zero de máscaras diferenciais, norma do gradiente; S pp. 201–205, 223–230.
+- **Dependências:** correlação validada; imagens das Etapas 4–5.
+- **Testes:** impulso, rampa, região constante, sinal dos gradientes, resposta de borda
+  com padding, comprovação de uso da função própria e preservação de picos.
+- **Conclusão:** cada máscara/parâmetro justificado e correlação própria efetivamente usada.
+- **Riscos:** suavizar oscilações cardíacas finas; Sobel produz duas bordas por traço.
+- **Entregáveis:** filtros, testes, comparações locais e relatório.
+- **Domínio:** diferenças entre curva, borda da curva e resposta de um filtro.
+
+## 7. Extração e amostragem das curvas
+
+- **Objetivo:** transformar pixels em amplitude e tempo para cada classe.
+- **Requisitos:** R09–R10, U07.
+- **Arquivos:** src/signal_extraction.py, tests/test_signal_extraction.py,
+  outputs/waveforms/ local, 07_signal_extraction.md.
+- **Algoritmos candidatos:** selecionar candidatos por coluna por continuidade,
+  centro do traço ou rastreamento clássico simples; interpolação linear como base.
+- **Teoria:** y cresce para baixo na imagem; mapear a(y)=k(y0−y), t(x)=t0+α(x−x0);
+  amostragem uniforme, interpolação e aliasing; S pp. 124–127, 391, 405–420.
+- **Dependências:** curvas limpas e marcações temporais preservadas para calibração.
+- **Testes:** curvas sintéticas conhecidas, lacunas curtas/longas, picos múltiplos,
+  orientação, escala temporal, N e convenção de intervalo documentados.
+- **Conclusão:** três séries finitas com unidade temporal rastreável; incerteza de
+  pixels e trechos interpolados identificados; malha de saída a 5.000 Hz.
+- **Riscos:** VSD denso, máximos verticais quase sobrepostos, perda de ciclos por pixel.
+- **Entregáveis:** séries e plots locais, testes e relatório; sem prometer áudio perfeito.
+- **Domínio:** amplitude normalizada versus unidade física, duração e resolução efetiva.
+
+## 8. Reconstrução e exportação dos áudios
+
+- **Objetivo:** produzir automaticamente os três WAVs conforme o formato exigido.
+- **Requisitos:** R11–R12, R17.
+- **Arquivos:** src/audio_export.py, main.py, tests/test_audio_export.py,
+  outputs/audio/ local, 08_audio_reconstruction.md.
+- **Algoritmos previstos:** escala documentada, saturação, arredondamento e conversão
+  para inteiro assinado de 16 bits; escrita WAV pelo módulo padrão wave.
+- **Teoria:** PCM, níveis de quantização, faixa −32768 a 32767, bytes little-endian,
+  frequência de amostragem, contagem de frames e duração do contêiner.
+- **Dependências:** Etapa 7; NumPy e wave; wave não entra em requirements.txt.
+- **Testes:** reabrir WAVs, fs=5000, nchannels=1, sampwidth=2, PCM sem compressão,
+  duração e nomes; evitar wraparound; testar sinal silencioso e limites.
+- **Conclusão:** normal.wav, still.wav e vsd.wav produzidos pelo pipeline real.
+- **Riscos:** normalização que altera comparação entre classes, clipping e áudio vazio.
+- **Entregáveis:** áudios locais, testes e relatório de parâmetros/limitações.
+- **Domínio:** 16 bits não significam fidelidade equivalente à gravação original.
+
+## 9. Validação integrada e análise comparativa
+
+- **Objetivo:** verificar todos os requisitos no fluxo completo e comparar resultados.
+- **Requisitos:** R01–R17, sobretudo R15–R16.
+- **Arquivos:** main.py, testes integrados, documentação de execução,
+  outputs/ local, 09_integrated_validation.md.
+- **Algoritmos previstos:** orquestração determinística e métricas de alinhamento
+  curva–imagem; análise de formas de onda e escuta documentada.
+- **Teoria:** erro de pixel, cobertura, incerteza temporal, reprodutibilidade e validade
+  de uma comparação sem sinal original para ground truth acústico.
+- **Dependências:** todas as etapas funcionais e materiais intactos.
+- **Testes:** execução do zero em ambiente limpo, três áudios não vazios, estabilidade
+  de saída, rastreio dos intermediários, suíte completa e checagem de requisitos.
+- **Conclusão:** evidências reais para cada requisito e falhas explicitadas; nenhum
+  diagnóstico médico ou alegação de recuperação acústica perfeita.
+- **Riscos:** métricas escolhidas após observar resultados, avaliação só visual subjetiva.
+- **Entregáveis:** pacote reproduzível local, tabelas/figuras autorizadas e relatório.
+- **Domínio:** medir o que a imagem permite, distinguir plausibilidade e fidelidade.
+
+## 10. Relatório acadêmico final e apresentação
+
+- **Objetivo:** consolidar a entrega científica, imprimir e preparar defesa coletiva.
+- **Requisitos:** R13–R23, U08.
+- **Arquivos:** 10_final_report.md, fonte do relatório acadêmico e PDF imprimível
+  em destino a definir; não publicar originais/intermediários sem autorização.
+- **Algoritmos previstos:** nenhum novo; consolidar métodos já implementados.
+- **Teoria:** redação científica, referências verificadas, limites dos experimentos.
+- **Dependências:** validação integrada e confirmação de agenda/canal de entrega.
+- **Verificações:** PDF renderizado e revisado, legibilidade impressa, citações,
+  comandos reproduzíveis e três WAVs; ensaio da apresentação com todos.
+- **Conclusão:** introdução, contexto, teoria, objetivos, materiais e métodos,
+  resultados, discussão, conclusão e referências; intermediários, comparação de
+  ondas e análise auditiva; entrega no prazo definido e relatório impresso.
+- **Riscos:** data/horário não confirmado, imagens ilegíveis e divergência entre texto/código.
+- **Entregáveis:** código, três áudios, PDF, impresso e apresentação.
+- **Domínio:** cada integrante explica todos os módulos, decisões matemáticas,
+  testes, limitações e contribuições, sem depender apenas de sua própria parte.
+
+## Pontos de decisão antes da implementação
+
+1. Confirmar contrato de imagem 2D e conversão de imagens RGB.
+2. Confirmar ancoragem das máscaras pares e política de entradas inválidas.
+3. Definir escala de amplitude e malha temporal com atenção a N/fs e (N−1)/fs.
+4. Definir critérios quantitativos antes de avaliar resultados de segmentação/curvas.
+5. Confirmar data e horário da apresentação sem alterar o prazo oficial por suposição.
+
+Nenhuma dessas decisões autoriza a execução das etapas futuras nesta sessão.
