@@ -1,6 +1,6 @@
 # Plano completo de desenvolvimento
 
-As **Etapas 1–4** foram concluídas. As etapas 5–10 descrevem o trabalho
+As **Etapas 1–5** foram concluídas. As etapas 6–10 descrevem o trabalho
 planejado. Cada uma começa após autorização explícita e leitura de AGENTS.md,
 dos requisitos e dos relatórios anteriores.
 
@@ -86,22 +86,24 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 
 ## 5. Remoção de grades, textos e eixos
 
-- **Objetivo:** preservar os traços e rejeitar os demais elementos gráficos.
-- **Requisitos:** R06–R07, R15, U07.
-- **Arquivos:** src/preprocessing.py, tests/test_preprocessing.py,
-  outputs/intermediate/ local, 05_graphical_elements_removal.md.
-- **Algoritmos candidatos:** limiarização de intensidade/cor, detecção de linhas,
-  geometria de componentes e critérios de continuidade; avaliar antes de escolher.
-- **Teoria:** RGB/HSV, máscaras binárias, limiares, operações de conjuntos e morfologia
-  somente se necessária e academicamente justificada; S pp. 179–185.
-- **Dependências:** ROIs da Etapa 4; ferramentas auxiliares não podem substituir R02/R08.
-- **Testes:** sintéticos com grade/textos e curva conhecida; inspeção de interseções e
-  medidas de retenção da curva e rejeição de elementos em referência de avaliação.
-- **Conclusão:** intermediários permitem observar o que foi removido; falhas conhecidas
-  quantificadas; rótulos azuis tratados além da seleção de cor.
-- **Riscos:** remover picos e cruzamentos ou manter texto conectado ao sinal.
-- **Entregáveis:** máscaras, parâmetros, imagens locais e relatório com limitações.
-- **Domínio:** limiarização, falsos positivos/negativos e preservação de informação.
+- **Estado:** concluída para os três painéis da Figure1.png. R06 e R07 verificados.
+- **Objetivo:** preservar os traçados na representação RGB limpa e manter o
+  contexto que a calibração temporal usará.
+- **Arquivos:** `src/preprocessing.py`, `tests/test_preprocessing.py`,
+  `tests/preprocessing_experiments.py` e o
+  [Relatório 05](development_reports/05_graphical_elements_removal.md).
+- **Método:** projetar neutros para encontrar a área e a grade, manter o azul
+  nos cruzamentos e selecionar componentes por extensão e continuidade.
+- **Teoria:** RGB, HSV, limiares, projeções, conectividade e operações binárias.
+- **Verificação:** 25 casos novos e 78 anteriores passaram. Nos painéis
+  oficiais, a cobertura ficou entre 99,55% e 100% e não houve lacuna interna.
+  O sintético sem contato preservou todos os 674 pixels de referência.
+- **Limite:** texto e sinal unidos pela mesma cor podem permanecer juntos
+  para preservar a curva. Apoiamos a revisão com uma máscara de incerteza.
+- **Entregáveis:** RGB limpo, máscaras, ROI, régua, coordenadas e intermediários
+  locais para R15. A calibração permanece na Etapa 7.
+- **Domínio:** explicar a separação fotométrica da grade, a seleção geométrica
+  de anotações e a diferença entre cobertura e fidelidade por pixel.
 
 ## 6. Filtragem espacial
 
