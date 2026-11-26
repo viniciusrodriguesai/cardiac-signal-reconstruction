@@ -244,7 +244,7 @@ gerou 14 painéis PNG, 14 matrizes NPY e `medicoes.json`, todos em
 `outputs/intermediate/correlation_tests/`. Cada painel mostra original
 RGB, entrada em cinza, imagem processada, coeficientes e mapa da resposta.
 A escala de intensidade é fixa em [0,255]. Em Sobel a imagem processada
-mostra o módulo da resposta individual em [0,1020]; a resposta assinada
+mostra o módulo da resposta individual em [0,1020]. A resposta assinada
 usa uma escala divergente em [−1020,1020]. Essas escalas são do Matplotlib.
 O mapeamento de cores e o arredondamento do texto da figura são apenas
 para exibição. Cada NPY é o array `float64` integral, com sinal e precisão
@@ -313,7 +313,7 @@ A validação pontual nas máscaras de suavização e Sobel tem cobertura de
 regiões e extremos, distinta da comparação integral feita nas identidades
 e no deslocamento. As medições são de uma máquina e uma chamada por par.
 Converter para cinza restringe o experimento às intensidades resultantes.
-O propósito destes anexos é validar R01–R04; a qualidade de um filtro sobre
+O propósito destes anexos é validar R01–R04. A qualidade de um filtro sobre
 traçados cardíacos requer evidências das etapas correspondentes.
 
 ## 7. Rastreabilidade acadêmica e conclusão
@@ -346,3 +346,49 @@ correspondentes.
 Para demonstrar o trabalho, cada integrante deve conseguir refazer o canto
 de Shapes para a média, a janela assimétrica 2×2 e a vizinhança diagonal do
 Sobel, além de explicar as faixas visuais e reproduzir os comandos da seção 6.
+
+
+## 9. Histórico Git e verificações de publicação
+
+A abertura incluiu `git status --short --branch`, `git remote -v`,
+`git branch -vv`, `git log -12 --oneline`, `git ls-remote origin refs/heads/main`
+e `gh repo view --json visibility,nameWithOwner`. O repositório confirmado
+foi `viniciusrodriguesai/cardiac-signal-reconstruction`, privado, na branch
+`main` com upstream `origin/main`.
+
+Para cada alteração foram executados `git status --short`, `git diff`,
+leitura integral do arquivo novo quando aplicável, `git add -- <arquivo>`,
+`git diff --cached`, `git commit -m "<mensagem>"`, `git push` e `git status`.
+Foram conferidos `git diff --check`, o diff do índice e a mensagem de
+atualização `main -> main` de cada push. Os commits dos testes rodaram a
+suíte após cada incremento. O executor experimental foi compilado e teve
+a execução integral e seus artefatos verificados. A documentação foi
+conferida contra as saídas observadas. Na primeira preparação do relatório,
+`git diff --cached --check` apontou uma linha em branco no fim do arquivo.
+O staging desse arquivo foi desfeito seletivamente, a linha foi retirada
+e o ciclo foi repetido com sucesso antes do commit do relatório.
+
+| Hash | Mensagem | Arquivo | Alteração e verificação | Código do push |
+|---|---|---|---|---:|
+| `70a5bf919d6c175db569b7bc5cd20232db590c3a` | `test: verify identity kernels` | `tests/test_correlation.py` | Identidades 1×1 e 3×3 · 2 casos aprovados | 0 |
+| `7fd7b353f5a4f7d212f432ab21c61976aa350ee1` | `test: verify zero kernels` | `tests/test_correlation.py` | Pesos zero em três formas · 5 casos aprovados | 0 |
+| `49d7f5e62bc5d229a3acfb441ec8832e5658f9a8` | `test: verify scalar kernels and real precision` | `tests/test_correlation.py` | Escalar, booleanos, escalas e frações · 9 casos aprovados | 0 |
+| `facfd7e249800d70ff1e8bfb3cd3dd428e477cca` | `test: verify zero padding at image boundaries` | `tests/test_correlation.py` | Contagem de vizinhos nas margens · 10 casos aprovados | 0 |
+| `22a8223062575587b6f6df2ed4eab10b2672b82c` | `test: validate asymmetric kernel orientation` | `tests/test_correlation.py` | Âncora par e orientação · 11 casos aprovados | 0 |
+| `bc3e7f6dc39a8441bcab62d71e6e305aae9fc75f` | `test: validate rectangular kernels and degenerate image shapes` | `tests/test_correlation.py` | Formas retangulares e entradas degeneradas · 18 casos aprovados | 0 |
+| `2aae6e054749f29b1cd308e8883cb2b51843266e` | `test: validate correlation linearity` | `tests/test_correlation.py` | Combinação linear com oráculo literal · 19 casos aprovados | 0 |
+| `b9f3cf9e61ac9d22187e03def4df152c5fbaff18` | `test: verify input preservation and independent output` | `tests/test_correlation.py` | Integridade dos operandos e independência da saída · 21 casos aprovados | 0 |
+| `6e3fb430d95d208651555b9775f5a045ec690b87` | `test: validate numerical overflow handling` | `tests/test_correlation.py` | Prevenção de wraparound e detecção de overflow · 24 casos aprovados | 0 |
+| `79d8c8cdf4025ccd47eb0d0c4c49bc0871487c60` | `test: reject invalid correlation inputs` | `tests/test_correlation.py` | Entradas inválidas em ambos os argumentos · 52 casos aprovados | 0 |
+| `79f06ad9ae58f8cae3bc29f0c9dd1d4978acc4e4` | `test: verify Sobel examples from course slides` | `tests/test_correlation.py` | Cinco vizinhanças dos slides · 57 casos aprovados | 0 |
+| `712496813a648b9c812079a9161a1546142cfc7d` | `test: evaluate correlation on official images` | `tests/correlation_experiments.py` | 14 ensaios completos, reabertura das respostas e compilação | 0 |
+| `0a31f1db0fc64f8c5235e76dd30c6a32f5630042` | `docs: record correlation validation and benchmark results` | `docs/development_reports/03_correlation_tests.md` | Relatório de cálculos, evidências observadas e defesa | 0 |
+| `b28352fbcf1a05cb51d207df52e05d591ae371a8` | `docs: record evidence for correlation requirements` | `docs/requirements.md` | Rastreabilidade dos quatro requisitos atendidos | 0 |
+| `98791ca2e1079e334e850e05b38c0bcbf655ca01` | `docs: mark correlation validation stage complete` | `docs/implementation_plan.md` | Atualização do estado e dos entregáveis da Etapa 3 | 0 |
+| `aee9ce56d0c29bf834d2c0060a907d3173a14063` | `docs: record executed correlation validation coverage` | `docs/validation_plan.md` | Cobertura executada C01–C13 e casos futuros preservados | 0 |
+| `ba26f70c0c4c3533c1eba7dbf3abe600f016d870` | `docs: explain how to reproduce correlation validation` | `README.md` | Comandos de reprodução e localização dos resultados | 0 |
+
+Antes desta consolidação, foram confirmados 17 commits e 17 pushes, com
+a árvore limpa e `ba26f70c0c4c3533c1eba7dbf3abe600f016d870` como ponta local
+e remota. `git diff --check 0d8060d..HEAD` retornou 0. O hash desta
+consolidação e a confirmação de seu push são registrados no encerramento.
