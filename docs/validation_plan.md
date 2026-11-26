@@ -8,6 +8,8 @@ registra as execuções. A Etapa 4 verificou R05 em 21 casos adicionais, com
 A preparação e as verificações preliminares constam nos
 [relatórios da Etapa 1](development_reports/01_project_setup.md) e
 [da Etapa 2](development_reports/02_correlation.md).
+A Etapa 5 executou V03–V05 com 25 casos adicionais e 103 aprovações totais.
+Veja o [Relatório 05](development_reports/05_graphical_elements_removal.md).
 
 ## Política de evidências
 
@@ -121,15 +123,16 @@ Na execução de V01–V02, a Figure1.png íntegra apresentou três caixas
 disjuntas e idênticas às referências independentes, com IoU 1,000, cobertura
 de 100% e erro zero. A inspeção dos PNGs confirmou os extremos dos traçados
 e as marcações temporais. Os 21 casos passaram, inclusive a resolução
-variada e os cenários de falha. Permanecem planejados V03–V12.
+variada e os cenários de falha. V03–V05 foram executados
+na Etapa 5. V06–V12 permanecem planejados.
 
 | Caso | Procedimento | Critério / evidência |
 |---|---|---|
 | V01 Três regiões | Figure1.png e versões sintéticas com três quadros | exatamente três ROIs, ordem correta, sem recortes manuais no pipeline |
 | V02 Limites ROI | sobrepor caixas à imagem, revisar e comparar referência de avaliação | conter área útil sem perder extremos; documentar erro de borda em pixels |
-| V03 Grade | sintético com curva conhecida + grade, depois imagem oficial | medir pixels de grade remanescentes e curva preservada; inspecionar cruzamentos |
-| V04 Textos/eixos | rótulos pretos e azuis, escalas, S1/S2/SM/VSD | rejeitar elementos gráficos preservando trechos conectados à curva |
-| V05 Preservação | comparar máscara extraída com curva sintética conhecida | precisão/recall de pixels e cobertura por coluna; tolerância ligada à espessura |
+| V03 Grade | sintético com curva conhecida + grade, depois imagem oficial | Executado. 1.013 pixels visíveis de grade eliminados no sintético e quatro controles de grade removidos por painel oficial. |
+| V04 Textos/eixos | rótulos pretos e azuis, escalas, S1/S2/SM/VSD | Executado. Rótulos desconectados removidos. O teste com contato preservou o sinal e detectou incerteza. |
+| V05 Preservação | comparar máscara extraída com curva sintética conhecida | Executado. Precisão, recall, F1 e IoU iguais a 1,000 no sintético sem contato. Figura oficial com cobertura de 99,55% a 100% e sem lacunas internas. |
 | V06 Filtragem | impulso, constante e rampa; chamadas monitoradas | máscaras corretas e uso da correlação própria; efeitos de borda identificados |
 | V07 Extração | linha, senoide sintética e pico com múltiplos candidatos | erro vertical e continuidade; avaliar VSD separado, sem selecionar só a média |
 | V08 Eixo vertical | pontos acima/abaixo da linha de base | amplitude positiva acima; baseline e escala documentadas |
