@@ -1,10 +1,11 @@
 # Plano de validação
 
-**Estado:** correlação implementada e verificada preliminarmente na Etapa 2.
-A suíte formal, os ensaios nos anexos e os demais casos do pipeline são
-planejados. As execuções estão no
-[relatório da Etapa 2](development_reports/02_correlation.md) e as verificações
-do ambiente no [relatório da Etapa 1](development_reports/01_project_setup.md).
+**Estado:** a Etapa 3 validou R01–R04 com 57 casos unitários e 14 ensaios
+com os anexos. O [Relatório 03](development_reports/03_correlation_tests.md)
+registra as execuções. Os casos do pipeline abaixo continuam planejados.
+A preparação e as verificações preliminares constam nos
+[relatórios da Etapa 1](development_reports/01_project_setup.md) e
+[da Etapa 2](development_reports/02_correlation.md).
 
 ## Política de evidências
 
@@ -12,8 +13,9 @@ Usar Pytest nas etapas autorizadas; arrays pequenos com resultados calculados à
 mão são oráculos independentes. Não usar funções proibidas como oráculo ou
 implementação. Uma máscara assimétrica é necessária para detectar inversão.
 Separar sintéticos de imagens oficiais; guardar materiais e resultados em pastas
-ignoradas. Não exigir downloads durante os testes. Testes que precisem de anexo
-ausente devem indicar skip e motivo, nunca sucesso implícito.
+ignoradas. Não exigir downloads durante os testes. Testes Pytest dependentes de um anexo ausente devem indicar skip e motivo.
+O executor experimental C13 é independente da suíte de rotina e exige
+ambos os anexos íntegros para completar os ensaios.
 
 Definir tolerâncias e critérios antes de avaliar a saída final. Os limites abaixo
 são propostas de engenharia, sujeitos a justificativa na etapa correspondente;
@@ -24,7 +26,7 @@ saída e hash do código de cada execução relevante. Não inventar métricas.
 
 Na Etapa 2, as verificações pontuais usaram oráculos manuais. Executou-se a
 amostra preliminar de C01–C09 e C11–C12, com a cobertura limitada abaixo.
-Os casos e ampliações previstos na tabela são a referência da suíte da Etapa 3.
+A tabela a seguir mapeia a cobertura confirmada na Etapa 3.
 
 | Cobertura preliminar registrada | Execução na Etapa 2 |
 |---|---|
@@ -33,25 +35,26 @@ Os casos e ampliações previstos na tabela são a referência da suíte da Etap
 | C08–C09 | Sinais e frações, o produto de dois valores uint8 de 255 e o arredondamento de 0,1 × 0,2. |
 | C11–C12 | Entradas somente leitura preservadas. Rejeições de matriz vazia, formas inválidas, texto, complexo, NaN, infinito e overflow. |
 
-C10 (linearidade) e C13 (imagens anexas) ficam para a Etapa 3. Também
-ficam para essa etapa a parametrização e as variações ainda não verificadas,
-como imagens 1×N e N×1 e máscara 2×4.
+Na Etapa 3, `tests/test_correlation.py` cobriu C01–C12 e cinco exemplos
+direcionais de Sobel dos slides. Os 57 casos passaram nas duas execuções
+do Pytest. C13 foi executado via `python -m tests.correlation_experiments`
+com cada imagem em resolução integral.
 
-| Caso | Entrada/procedimento planejado | Resultado esperado / critério | Requisito |
+| Caso | Entrada ou procedimento da Etapa 3 | Critério confirmado | Requisito |
 |---|---|---|---|
 | C01 Identidade | h=[1] e máscara 3×3 com centro 1 e demais 0 | saída igual à entrada em todos os pixels | R01 |
 | C02 Zeros | máscaras zero de tamanhos variados | saída inteiramente zero | R01 |
-| C03 Padding | I=[[1,2],[3,4]], h=ones(3,3) | todos os quatro valores são 10; formato 2×2 | R03 |
+| C03 Padding | imagem constante 3×4 de valor 2, máscara 3×3 de uns | cantos 8, bordas 12, interior 18 e forma 3×4 | R03 |
 | C04 Dimensões | imagens não quadradas, 1×N, N×1 e 1×1 | shape de saída igual ao de entrada | R03 |
 | C05 Assimetria | exemplo manual abaixo | distingue correlação de convolução e verifica bordas | R01–R03 |
 | C06 Máscaras pares | h 2×2 e 2×4, âncora adotada floor(dim/2) | concordância com soma manual e alinhamento documentado | U01 |
-| C07 Variação | 1×3, 3×1, 3×5, 5×3 e máscara maior que I | cálculo manual em pixels selecionados | R01 |
+| C07 Variação | 1×3, 3×1, 3×5, 5×3 e máscara maior que I | igualdade com matrizes calculadas à mão | R01 |
 | C08 Negativos | intensidades/coeficientes positivos e negativos | preservar sinal; sem truncamento ou uint8 wraparound | R01 |
 | C09 Precisão | frações, valores pequenos e grandes em float64 | comparação com rtol=1e-12, atol=1e-12 em casos pequenos bem condicionados | R01 |
-| C10 Linearidade | aI+bJ, máscara fixa | T(aI+bJ)≈aT(I)+bT(J), tolerância justificada | R01 |
+| C10 Linearidade | 2I−3J, máscara 2×2 fixa | igualdade dos dois lados com a matriz literal esperada | R01 |
 | C11 Não mutação | cópias da imagem e da máscara | entradas intactas após chamada | qualidade |
 | C12 Contrato | vazios, não 2D, irregulares, tipos incompatíveis, NaN/Inf e overflow | classes e mensagens conforme o contrato documentado na Etapa 2 | qualidade |
-| C13 Anexos | Shapes.png e testpat.1k.color2.tif | carregar, converter conforme contrato e aplicar máscaras, sem substituir correlação | R04 |
+| C13 Anexos | Shapes.png e testpat.1k.color2.tif | integridade conferida. 14 aplicações, com identidades e deslocamento verificados integralmente e oráculos pontuais para todas as máscaras | R04 |
 
 Oráculo manual de C05, conferido na função durante a Etapa 2:
 
