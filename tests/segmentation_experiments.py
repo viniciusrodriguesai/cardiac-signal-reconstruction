@@ -7,7 +7,9 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
+import matplotlib
 import numpy as np
+from matplotlib.figure import Figure
 from PIL import Image, ImageDraw
 
 from src import segmentation
@@ -41,6 +43,36 @@ def _save_mask(neutral, blue):
     mask[neutral] = (185, 185, 185)
     mask[blue] = (65, 155, 255)
     Image.fromarray(mask).save(DESTINATION / "segmentation_mask.png")
+
+
+def _save_diagnostic_plots(image, neutral, blue):
+    """Mostra a distribuição das máscaras por linha/coluna e dos níveis RGB."""
+    matplotlib.use("Agg")
+    for filename, axis, xlabel, title in (
+        ("horizontal_projection.png", 1, "Linha y", "Contagem de pixels por linha"),
+        ("vertical_projection.png", 0, "Coluna x", "Contagem de pixels por coluna"),
+    ):
+        figure = Figure(figsize=(10, 3.2), layout="constrained")
+        axes = figure.subplots()
+        axes.plot(neutral.sum(axis=axis), color="#4a4a4a", label="Neutros")
+        axes.plot(blue.sum(axis=axis), color="#1954a6", label="Excesso de azul")
+        axes.set(xlabel=xlabel, ylabel="Pixels", title=title)
+        axes.legend()
+        figure.savefig(DESTINATION / filename, dpi=140)
+
+    figure = Figure(figsize=(10, 3.2), layout="constrained")
+    axes = figure.subplots()
+    for label, color, channel in zip(
+        ("R", "G", "B"), ("#b82e2e", "#237341", "#1954a6"), image.transpose(2, 0, 1),
+        strict=True,
+    ):
+        counts = np.bincount(channel.ravel(), minlength=256)
+        levels = np.flatnonzero(counts)
+        axes.plot(levels, counts[levels], color=color, label=label, alpha=0.8)
+    axes.set(xlabel="Nível de intensidade", ylabel="Pixels (escala log)",
+             title="Histograma por canal", yscale="log", xlim=(0, 255))
+    axes.legend()
+    figure.savefig(DESTINATION / "rgb_histogram.png", dpi=140)
 
 
 def _metadata(image, image_hash, regions, blue, seconds):
@@ -108,6 +140,7 @@ def main():
     DESTINATION.mkdir(parents=True, exist_ok=True)
     _save_regions(image, regions)
     _save_mask(neutral, blue)
+    _save_diagnostic_plots(image, neutral, blue)
     result = _metadata(image, sha256(original).hexdigest(), regions, blue, seconds)
     encoded = json.dumps(result, indent=2, ensure_ascii=False)
     (DESTINATION / "segmentation_metadata.json").write_text(encoded + "\n", encoding="utf-8")
