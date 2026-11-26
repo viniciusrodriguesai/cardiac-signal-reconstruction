@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 
+import cv2
 import numpy as np
 from numpy.typing import NDArray
 
@@ -22,6 +23,10 @@ class PreprocessingParameters:
     frame_support: float = 0.45
     line_support: float = 0.60
     minimum_visible_line: float = 0.12
+    seed_width_fraction: float = 0.20
+    fragment_gap_fraction: float = 0.015
+    fragment_height_fraction: float = 0.04
+    branch_gap_fraction: float = 0.04
 
 
 def _runs(selected: Mask) -> list[tuple[int, int]]:
@@ -103,3 +108,65 @@ def _grid_and_frame(neutral: Mask, blue: Mask,
     # Restringir a remoção à cor neutra conserva pixels azuis em cruzamentos.
     grid = (rows[:, None] | columns[None, :]) & neutral & ~frame
     return grid, frame
+
+
+def _near_component(
+    labels: NDArray[np.int32], label: int, box: list[int], retained: Mask,
+    gap_x: int, gap_y: int,
+) -> bool:
+    """Testa continuidade local nos extremos esquerdo e direito do componente."""
+    x, y, w, h, _ = box
+    for edge, start, end in (
+        (x, max(0, x - gap_x - 1), x),
+        (x + w - 1, x + w, x + w + gap_x + 1),
+    ):
+        rows = np.flatnonzero(labels[y:y+h, edge] == label) + y
+        for row in rows:
+            if retained[max(0, row-gap_y):row+gap_y+1, start:end].any():
+                return True
+    return False
+
+
+def _select_trace(
+    candidate: Mask, parameters: PreprocessingParameters
+) -> tuple[Mask, Mask, tuple[str, ...]]:
+    """Seleciona componentes extensos e fragmentos que prolongam a cobertura."""
+    _, labels, stats, _ = cv2.connectedComponentsWithStats(
+        candidate.astype(np.uint8), connectivity=8
+    )
+    height, width = candidate.shape
+    keep = stats[:, cv2.CC_STAT_WIDTH] >= parameters.seed_width_fraction * width
+    keep[0] = False
+
+    if not keep.any():
+        warning = "Sem componente com extensão horizontal suficiente. Candidatos preservados."
+        return candidate.copy(), candidate.copy(), (warning,)
+
+    retained = keep[labels]
+    gap_x = max(1, round(width * parameters.fragment_gap_fraction))
+    gap_y = max(1, round(height * parameters.fragment_height_fraction))
+    remaining = [(label, box) for label, box in enumerate(stats.tolist()[1:], 1)
+                 if not keep[label]]
+    for label, box in sorted(remaining, key=lambda item: -item[1][2]):
+        x, y, w, h, _ = box
+        vacant = ~retained[:, x:x+w].any(axis=0)
+        if vacant.sum() * 2 >= w and _near_component(labels, label, box, retained, gap_x, gap_y):
+            keep[label] = True
+            retained[y:y+h, x:x+w] |= labels[y:y+h, x:x+w] == label
+
+    # Uma ramificação pode pertencer a texto em contato ou a uma oscilação real.
+    # Sinalizamos colunas que contêm dois segmentos separados verticalmente.
+    min_gap = max(4, round(height * parameters.branch_gap_fraction))
+    rows = np.arange(height)[:, None]
+    last_pixel = np.maximum.accumulate(np.where(retained, rows, -height), axis=0)
+    previous = np.vstack((np.full((1, width), -height), last_pixel[:-1]))
+    separated = retained & (previous >= 0) & (rows - previous > min_gap)
+    ambiguous_columns = np.zeros(width, dtype=np.bool_)
+    for start, end in _runs(separated.any(axis=0)):
+        if end - start >= 2:
+            ambiguous_columns[start:end] = True
+    ambiguous = retained & ambiguous_columns
+    warnings = ()
+    if ambiguous.any():
+        warnings = ("Colunas com segmentos azuis sobrepostos em altura. Examine a máscara de incerteza.",)
+    return retained, ambiguous, warnings
