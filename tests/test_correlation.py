@@ -130,3 +130,25 @@ def test_preservacao_das_entradas(gravavel):
     assert imagem.flags.writeable == mascara.flags.writeable == gravavel
     assert not np.shares_memory(resposta, imagem)
     assert not np.shares_memory(resposta, mascara)
+
+
+def test_uint8_convertido_antes_do_produto_e_da_soma():
+    imagem = np.array([[255, 255]], dtype=np.uint8)
+    mascara = np.array([[255, 255]], dtype=np.uint8)
+
+    resposta = correlate2d(imagem, mascara)
+
+    assert resposta.dtype == np.float64
+    np.testing.assert_array_equal(resposta, [[65025, 130050]])
+
+
+@pytest.mark.parametrize(
+    ("imagem", "mascara"),
+    [
+        pytest.param([[1e308]], [[2]], id="produto"),
+        pytest.param([[1e308, 1e308]], [[1, 1]], id="soma"),
+    ],
+)
+def test_overflow_float64(imagem, mascara):
+    with pytest.raises(OverflowError, match="float64"):
+        correlate2d(imagem, mascara)
