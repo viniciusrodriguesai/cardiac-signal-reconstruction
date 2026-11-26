@@ -116,3 +116,92 @@ def test_compares_complete_mask_to_independent_layers(scene):
     assert (result.trace_mask & truth).sum() / truth.sum() >= .99
     assert (result.removed_mask & graphics).sum() / graphics.sum() >= .99
     np.testing.assert_array_equal(result.trace_mask.any(0), truth.any(0))
+
+
+def test_keeps_small_disconnected_fragments_that_continue_the_trace(scene):
+    scene.trace.fill(0)
+    scene.trace[62, 20:87] = 1
+    scene.trace[61, 88:92] = 1
+    scene.trace[61, 94] = 1
+    scene.trace[62, 96:221] = 1
+    np.testing.assert_array_equal(preprocess_graph(scene.roi()).trace_mask, scene.trace)
+
+
+def test_rejects_nearby_but_detached_text(scene):
+    scene.blue_text.fill(0)
+    scene.blue_text[56, 161:171] = 1
+    scene.blue_text[57:61, 165] = 1
+    result = preprocess_graph(scene.roi())
+    assert (result.candidate_mask & scene.blue_text).any()
+    np.testing.assert_array_equal(result.trace_mask, scene.trace)
+
+
+def test_contact_with_text_preserves_the_trace_and_flags_uncertainty(scene):
+    scene.blue_text.fill(0)
+    scene.blue_text[43, 157:172] = 1
+    scene.blue_text[43:63, 165] = 1
+    result = preprocess_graph(scene.roi())
+    assert result.trace_mask[scene.trace.astype(bool)].all()
+    assert result.ambiguous_mask[43, 160]
+    assert result.warnings
+
+
+def test_rejects_isolated_blue_and_neutral_noise_away_from_trace(scene):
+    roi = scene.roi()
+    rng = np.random.default_rng(9985)
+    for x, y in zip(rng.integers(70, 100, 80), rng.integers(12, 45, 80), strict=True):
+        roi.image[y, x] = BLUE if x % 2 else (132, 132, 132)
+    np.testing.assert_array_equal(preprocess_graph(roi).trace_mask, scene.trace)
+
+
+def test_handles_asymmetric_margins_and_preserves_global_coordinates(scene):
+    roi = scene.roi()
+    image = np.pad(roi.image, ((19, 3), (7, 38), (0, 0)), constant_values=255)
+    moved = GraphROI("normal", 0, (12, 38, 12 + image.shape[1], 38 + image.shape[0]), image)
+    result = preprocess_graph(moved)
+    assert result.plot_bbox == (27, 27, 228, 123)
+    assert result.plot_global_bbox == (39, 65, 240, 161)
+    np.testing.assert_array_equal(result.trace_mask[19:-3, 7:-38], scene.trace)
+
+
+def test_results_are_repeatable_and_own_copies_of_the_original(scene):
+    roi = scene.roi()
+    expected = roi.image.copy()
+    roi.image.flags.writeable = False
+    first = preprocess_graph(roi)
+    second = preprocess_graph(roi)
+    for name in ("trace_mask", "grid_mask", "axis_mask", "annotation_mask", "clean"):
+        np.testing.assert_array_equal(getattr(first, name), getattr(second, name))
+    np.testing.assert_array_equal(roi.image, expected)
+    np.testing.assert_array_equal(first.original.image, expected)
+    assert not np.shares_memory(first.original.image, roi.image)
+    np.testing.assert_array_equal(first.clean[first.trace_mask], expected[first.trace_mask])
+    assert (first.clean[~first.trace_mask] == 255).all()
+
+
+def test_keeps_both_time_labels_in_an_independent_rgb_copy(scene):
+    roi = scene.roi()
+    result = preprocess_graph(roi)
+    assert result.ruler_bbox == (0, 103, 240, 120)
+    np.testing.assert_array_equal(result.ruler_image, roi.image[103:])
+    assert (result.ruler_image[-10:, :40] < 255).any()
+    assert (result.ruler_image[-10:, 203:] < 255).any()
+    ruler = result.ruler_image
+    ruler[:] = 255
+    assert (result.ruler_image < 255).any()
+
+
+@pytest.mark.parametrize(
+    "entry,error",
+    [
+        (None, TypeError),
+        (GraphROI("normal", 0, (0, 0, 3, 2), np.zeros((2, 3, 3))), TypeError),
+        (GraphROI("normal", 0, (0, 0, 3, 2), np.zeros((2, 3), np.uint8)), ValueError),
+        (GraphROI("normal", 0, (0, 0, 0, 2), np.zeros((2, 0, 3), np.uint8)), ValueError),
+        (GraphROI("normal", 0, (0, 0, 4, 2), np.zeros((2, 3, 3), np.uint8)), ValueError),
+        (GraphROI("normal", 0, (0, 0, 5, 7), np.full((7, 5, 3), 255, np.uint8)), ValueError),
+    ],
+)
+def test_rejects_invalid_inputs_or_missing_frame(entry, error):
+    with pytest.raises(error):
+        preprocess_graph(entry)
