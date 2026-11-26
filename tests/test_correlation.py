@@ -152,3 +152,34 @@ def test_uint8_convertido_antes_do_produto_e_da_soma():
 def test_overflow_float64(imagem, mascara):
     with pytest.raises(OverflowError, match="float64"):
         correlate2d(imagem, mascara)
+
+
+@pytest.mark.parametrize(
+    ("argumento", "origem"), [(0, "A imagem"), (1, "A máscara")], ids=["imagem", "mascara"],
+)
+@pytest.mark.parametrize(
+    ("invalido", "excecao", "motivo"),
+    [
+        pytest.param(np.empty((0, 2)), ValueError, "pelo menos uma", id="zero-linhas"),
+        pytest.param(np.empty((2, 0)), ValueError, "pelo menos uma", id="zero-colunas"),
+        pytest.param(4, ValueError, "duas dimensões", id="escalar"),
+        pytest.param([1, 2], ValueError, "duas dimensões", id="vetor"),
+        pytest.param(np.zeros((2, 2, 3)), ValueError, "duas dimensões", id="3d"),
+        pytest.param([[1, 2], [3]], ValueError, "retangular", id="irregular"),
+        pytest.param([[np.nan]], ValueError, "finitos", id="nan"),
+        pytest.param([[np.inf]], ValueError, "finitos", id="mais-inf"),
+        pytest.param([[-np.inf]], ValueError, "finitos", id="menos-inf"),
+        pytest.param([["1"]], TypeError, "reais ou booleanos", id="texto"),
+        pytest.param([[1 + 2j]], TypeError, "reais ou booleanos", id="complexo"),
+        pytest.param(np.array([[1]], dtype=object), TypeError, "reais ou booleanos", id="objeto"),
+        pytest.param([[None]], TypeError, "reais ou booleanos", id="nulo"),
+        pytest.param(np.array([["2026-11-26"]], dtype="datetime64[D]"),
+                     TypeError, "reais ou booleanos", id="data"),
+    ],
+)
+def test_rejeita_entrada_invalida(argumento, origem, invalido, excecao, motivo):
+    entradas = [[[1]], [[1]]]
+    entradas[argumento] = invalido
+
+    with pytest.raises(excecao, match=f"^{origem}.*{motivo}"):
+        correlate2d(*entradas)
