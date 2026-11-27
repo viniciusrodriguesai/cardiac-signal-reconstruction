@@ -1,6 +1,6 @@
 # Plano completo de desenvolvimento
 
-As **Etapas 1–6** foram concluídas. As etapas 7–10 descrevem o trabalho
+As **Etapas 1–8** foram concluídas. As etapas 9–10 descrevem o trabalho
 planejado. Cada uma começa após autorização explícita e leitura de AGENTS.md,
 dos requisitos e dos relatórios anteriores.
 
@@ -159,19 +159,26 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 ## 8. Reconstrução e exportação dos áudios
 
 - **Objetivo:** produzir automaticamente os três WAVs conforme o formato exigido.
-- **Requisitos:** R11–R12, R17.
+- **Requisitos:** R11–R12 verificados nos três arquivos. R17 tem como insumo
+  os WAVs já gerados e depende da entrega acadêmica.
 - **Arquivos:** src/audio_export.py, main.py, tests/test_audio_export.py,
   outputs/audio/ local, 08_audio_reconstruction.md.
-- **Algoritmos previstos:** escala documentada, saturação, arredondamento e conversão
-  para inteiro assinado de 16 bits; escrita WAV pelo módulo padrão wave.
+- **Método executado:** conferir identidade, taxa, duração e malha dos NPZ.
+  Usar ganho compartilhado de 95% do limite positivo sobre o maior módulo,
+  arredondar ao inteiro mais próximo com empates para o par, limitar à faixa
+  de int16 e escrever o WAV pelo módulo padrão wave.
 - **Teoria:** PCM, níveis de quantização, faixa −32768 a 32767, bytes little-endian,
   frequência de amostragem, contagem de frames e duração do contêiner.
 - **Dependências:** Etapa 7; NumPy e wave; wave não entra em requirements.txt.
-- **Testes:** reabrir WAVs, fs=5000, nchannels=1, sampwidth=2, PCM sem compressão,
-  duração e nomes; evitar wraparound; testar sinal silencioso e limites.
-- **Conclusão:** normal.wav, still.wav e vsd.wav produzidos pelo pipeline real.
+- **Validação executada:** formatos RIFF/PCM e 7.500 códigos relidos exatamente.
+  Os testes cobrem silêncio, ganhos, limites, saturação, ordem dos bytes,
+  corrupção e concordância com o oráculo escalar dos três painéis.
+- **Conclusão:** `main.py` produziu normal.wav, still.wav e vsd.wav, cada um
+  com 5.044 bytes, 2.500 frames, 5.000 Hz, 16 bits mono e 0,500 s.
 - **Riscos:** normalização que altera comparação entre classes, clipping e áudio vazio.
-- **Entregáveis:** áudios locais, testes e relatório de parâmetros/limitações.
+- **Entregáveis:** WAVs em `outputs/audio/`, evidências em
+  `outputs/intermediate/audio_export/`, testes e
+  [relatório da Etapa 8](development_reports/08_audio_reconstruction.md).
 - **Domínio:** 16 bits não significam fidelidade equivalente à gravação original.
 
 ## 9. Validação integrada e análise comparativa
