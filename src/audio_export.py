@@ -1,5 +1,9 @@
 """Converte as séries cardíacas calibradas em áudio PCM de 16 bits."""
 
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+import wave
+
 import numpy as np
 from numpy.typing import NDArray
 
@@ -11,6 +15,8 @@ SIGNAL_NAMES = ("normal", "still", "vsd")
 PCM_MIN = -32_768
 PCM_MAX = 32_767
 PEAK_FRACTION = 0.95
+CHANNELS = 1
+SAMPLE_WIDTH = 2
 
 
 def _real_vector(values: NDArray) -> NDArray[np.float64]:
@@ -78,3 +84,30 @@ def quantize_pcm16(values: NDArray, gain: float) -> tuple[NDArray[np.int16], int
     rounded = np.rint(samples * gain)
     clipped = np.clip(rounded, PCM_MIN, PCM_MAX)
     return clipped.astype(np.int16), int(np.count_nonzero(rounded != clipped))
+
+
+def _pcm_vector(codes: NDArray) -> NDArray[np.int16]:
+    """Confere a forma da entrega e converte apenas a ordem nativa dos bytes."""
+    pcm = np.asarray(codes)
+    if pcm.shape != (SAMPLE_COUNT,) or pcm.dtype.kind != "i" or pcm.dtype.itemsize != 2:
+        raise ValueError("São necessários 2.500 códigos inteiros assinados de 16 bits.")
+    return pcm.astype(np.int16, copy=False)
+
+
+def export_wav(path: Path, codes: NDArray) -> None:
+    """Grava PCM mono a 5.000 Hz e publica o arquivo depois de fechar a escrita."""
+    pcm = _pcm_vector(codes)
+    with NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            with wave.open(stream, "wb") as writer:
+                writer.setnchannels(CHANNELS)
+                writer.setsampwidth(SAMPLE_WIDTH)
+                writer.setframerate(SAMPLE_RATE)
+                # wave recebe bytes nativos e grava PCM little-endian.
+                writer.writeframes(pcm.tobytes())
+            stream.close()
+            temporary.replace(path)
+        finally:
+            stream.close()
+            temporary.unlink(missing_ok=True)
