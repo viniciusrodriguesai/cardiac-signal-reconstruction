@@ -79,6 +79,27 @@ coincidiu com a matriz acima, calculada na Etapa 1.
 
 ## Imagens e curvas: Etapas 4–7
 
+### Critérios da Etapa 6 (V06)
+
+- Validar máscaras gaussianas ímpares com oráculos independentes, soma
+  unitária, simetria, impulso e região constante. Verificar a rejeição de
+  dimensões ou sigma inválidos e a resposta com extensão por zeros.
+- Contabilizar sinal, orientação e magnitude de Sobel em rampas e degraus
+  conhecidos. Verificar forma, precisão, integridade das entradas,
+  reprodutibilidade e as chamadas à correlação do grupo.
+- Comparar a máscara limpa com Gaussiano 3×3 e 5×5 em mais de um sigma,
+  Sobel direto e Sobel após cada suavização nos três painéis. Em ROIs
+  alinhadas, medir suporte 2D, lacunas entre pixels e respostas de borda,
+  observando regiões de repouso, transientes e oscilações densas.
+- Aplicar os níveis diagnósticos fixos 0,25, 0,50 e 0,75 à Gaussiana
+  para avaliar sensibilidade. Medir retenção de pixels e preencher a
+  comparação com observações visuais. Os níveis servem à investigação;
+  preservar a máscara original e usar os filtros como informação auxiliar
+  quando a limiarização suprimir ou unir estruturas. Sem uma referência
+  independente, tratar as medidas como diferenças entre rasters.
+- Repetir as operações em memória após aquecimento, cronometrar separadamente
+  as alternativas e repetir a suíte completa com os anexos oficiais íntegros.
+
 ### Critérios da Etapa 5 (V03–V05)
 
 - Compor camadas sintéticas independentes de curva, grade e outros elementos.
