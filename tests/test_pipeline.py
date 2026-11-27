@@ -3,6 +3,7 @@
 import hashlib
 from pathlib import Path
 import struct
+from types import SimpleNamespace
 import wave
 
 import numpy as np
@@ -136,3 +137,88 @@ def test_reconstruction_ignores_stale_artifacts_and_repeats(tmp_path, first_reco
                 assert a.files == b.files
                 for key in a.files:
                     np.testing.assert_array_equal(a[key], b[key])
+
+
+@pytest.mark.parametrize("kind,stage", [
+    ("missing", "Leitura e validação"),
+    ("corrupt", "Leitura e validação"),
+    ("jpeg", "PNG estática"),
+    ("blank", "Segmentação automática"),
+    ("managed_path", "caminho gerado"),
+])
+def test_invalid_inputs_leave_existing_outputs_intact(tmp_path, kind, stage):
+    output = tmp_path / "output"
+    old = output / "audio/normal.wav"
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b"previous WAV")
+    source = tmp_path / "source.png"
+    if kind == "corrupt":
+        source.write_bytes(b"invalid PNG")
+    elif kind == "jpeg":
+        Image.new("RGB", (50, 40), "white").save(source, format="JPEG")
+    elif kind == "blank":
+        Image.new("RGB", (50, 40), "white").save(source)
+    elif kind == "managed_path":
+        source = old
+    with pytest.raises(pipeline.PipelineError, match=stage):
+        pipeline.run_pipeline(source, output)
+    assert old.read_bytes() == b"previous WAV"
+    assert list(output.iterdir()) == [output / "audio"]
+
+
+def test_blank_time_ruler_fails_without_reusing_previous_calibration(tmp_path, monkeypatch):
+    source = tmp_path / "source.png"
+    Image.new("RGB", (101, 50), "white").save(source)
+    output = tmp_path / "output"
+    old = output / "intermediate/time_calibration/time_calibration_metadata.json"
+    old.parent.mkdir(parents=True)
+    old.write_bytes(b'{"duration_seconds":0.5}')
+    roi = SimpleNamespace(signal="normal", bbox=(0, 0, 101, 50))
+    grid = np.zeros((30, 101), dtype=bool)
+    grid[:, 20:81:20] = True
+    trace = np.zeros_like(grid)
+    trace[14, :] = True
+    graph = SimpleNamespace(
+        grid_mask=grid, trace_mask=trace, plot_bbox=(0, 0, 101, 30),
+        ruler_image=np.full((20, 101, 3), 255, dtype=np.uint8),
+    )
+    monkeypatch.setattr(pipeline, "segment_graphs", lambda image: (roi,))
+    monkeypatch.setattr(pipeline, "preprocess_graph", lambda region: graph)
+    with pytest.raises(pipeline.PipelineError, match="calibração temporal.*faixa de texto"):
+        pipeline.run_pipeline(source, output)
+    assert old.read_bytes() == b'{"duration_seconds":0.5}'
+    assert not (output / "audio").exists()
+    assert not list(output.glob(".reconstruction-*"))
+
+
+def test_failed_publication_restores_previous_delivery(tmp_path, monkeypatch):
+    root, staging = tmp_path / "final", tmp_path / "working"
+    for directory, content in ((root, b"old"), (staging, b"new")):
+        (directory / "audio").mkdir(parents=True)
+        for name in SIGNALS:
+            (directory / "audio" / f"{name}.wav").write_bytes(content)
+        evidence = directory / pipeline.EVIDENCE_DIR
+        evidence.mkdir(parents=True)
+        (evidence / "metadata.json").write_bytes(content)
+    replace = Path.replace
+
+    def reject_second_new_file(self, target):
+        if self == staging / "audio/still.wav":
+            raise PermissionError("simulated failure")
+        return replace(self, target)
+
+    monkeypatch.setattr(Path, "replace", reject_second_new_file)
+    with pytest.raises(PermissionError, match="simulated failure"):
+        pipeline._publish(staging, root)
+    for name in SIGNALS:
+        assert (root / "audio" / f"{name}.wav").read_bytes() == b"old"
+    assert (root / pipeline.EVIDENCE_DIR / "metadata.json").read_bytes() == b"old"
+    assert not (root / ".reconstruction-publishing").exists()
+
+
+def test_publication_rejects_competing_writer(tmp_path):
+    lock = tmp_path / ".reconstruction-publishing"
+    lock.mkdir()
+    with pytest.raises(ValueError, match="Publicação já iniciada"):
+        pipeline._publish(tmp_path / "other-writer", tmp_path)
+    assert lock.is_dir()
