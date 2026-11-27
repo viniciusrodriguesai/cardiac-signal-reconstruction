@@ -142,3 +142,32 @@ def validate_wav(path: Path, expected: NDArray) -> tuple[NDArray[np.int16], dict
         "header_bytes": len(header), "data_bytes": len(payload), "file_bytes": len(header) + len(payload),
         "exact_pcm_match": True,
     }
+
+
+def _amplitude_statistics(samples: NDArray[np.float64]) -> dict[str, float]:
+    """Resume a amplitude na unidade relativa, incluindo desvio populacional."""
+    return {
+        "min": float(samples.min()), "max": float(samples.max()),
+        "mean": float(samples.mean()), "std": float(samples.std()),
+        "rms": float(np.sqrt(np.mean(samples**2))),
+    }
+
+
+def compute_quantization_metrics(values: NDArray, restored: NDArray) -> dict:
+    """Compara a série de entrada e a releitura, na mesma escala relativa."""
+    original = _real_vector(values)
+    decoded = _real_vector(restored)
+    if decoded.shape != original.shape:
+        raise ValueError("As séries comparadas devem ter o mesmo comprimento.")
+    error = decoded - original
+    mse = float(np.mean(error**2))
+    rmse = float(np.sqrt(mse))
+    before = _amplitude_statistics(original)
+    after = _amplitude_statistics(decoded)
+    # O JSON usa null quando o quociente em decibéis não é finito.
+    sqnr = 20 * np.log10(before["rms"] / rmse) if before["rms"] and rmse else None
+    return {
+        "before": before, "after": after, "mae": float(np.mean(np.abs(error))),
+        "mse": mse, "rmse": rmse, "max_abs_error": float(np.max(np.abs(error))),
+        "sqnr_db": float(sqnr) if sqnr is not None else None,
+    }
