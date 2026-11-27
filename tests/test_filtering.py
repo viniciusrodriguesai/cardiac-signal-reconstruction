@@ -5,7 +5,7 @@ import math
 import numpy as np
 import pytest
 
-from src.filtering import gaussian_filter, gaussian_kernel
+from src.filtering import gaussian_filter, gaussian_kernel, sobel_filter
 
 
 SLIDE_SIGMA = 1 / math.sqrt(2 * math.log(2))
@@ -89,3 +89,58 @@ def test_gaussian_preserves_a_linear_ramp_in_the_interior():
     actual = gaussian_filter(image, (3, 5), 0.8)
     assert actual.shape == image.shape
     np.testing.assert_allclose(actual[1:-1, 2:-2], image[1:-1, 2:-2], rtol=0, atol=ATOL)
+
+
+@pytest.mark.parametrize("direction", [1, -1], ids=["rise", "fall"])
+@pytest.mark.parametrize("axis", ["x", "y"], ids=["vertical-edge", "horizontal-edge"])
+def test_sobel_step_resolves_edge_axis_and_sign(axis, direction):
+    image = np.zeros((7, 9), dtype=np.uint8)
+    image[:, 4:] = 1
+    if axis == "y":
+        image = image.T
+    if direction < 0:
+        image = 1 - image
+
+    result = sobel_filter(image)
+    expected = np.zeros((5, 7))
+    expected[:, 2:4] = 4 * direction
+    if axis == "y":
+        expected = expected.T
+    active, inactive = (result.gx, result.gy) if axis == "x" else (result.gy, result.gx)
+    interior = np.s_[1:-1, 1:-1]
+    np.testing.assert_array_equal(active[interior], expected)
+    np.testing.assert_array_equal(inactive[interior], np.zeros_like(expected))
+    np.testing.assert_array_equal(result.magnitude[interior], abs(expected))
+
+
+def test_sobel_ramp_magnitude_and_orientation():
+    y, x = np.indices((6, 9))
+    image = 3 * x - 4 * y
+    result = sobel_filter(image)
+    expected = (24, -32, 40, -math.atan(4 / 3))
+    for values, value in zip(
+        (result.gx, result.gy, result.magnitude, result.orientation), expected, strict=True
+    ):
+        assert values.shape == image.shape and values.dtype == np.float64
+        np.testing.assert_allclose(values[1:-1, 1:-1], value, rtol=0, atol=ATOL)
+
+
+def test_sobel_diagonal_window_from_lecture_uses_euclidean_norm():
+    image = [[10, 10, 10], [0, 10, 10], [0, 0, 10]]
+    result = sobel_filter(image)
+    assert result.gx[1, 1] == 30
+    assert result.gy[1, 1] == -30
+    assert result.magnitude[1, 1] == pytest.approx(30 * math.sqrt(2))
+    assert result.orientation[1, 1] == pytest.approx(-math.pi / 4)
+
+
+def test_sobel_constant_field_including_all_borders_and_corners():
+    # Em um canto somente três unidades de peso recebem intensidade 2.
+    result = sobel_filter(np.full((3, 4), 2))
+    gx = [[6, 0, 0, -6], [8, 0, 0, -8], [6, 0, 0, -6]]
+    gy = [[6, 8, 8, 6], [0, 0, 0, 0], [-6, -8, -8, -6]]
+    np.testing.assert_array_equal(result.gx, gx)
+    np.testing.assert_array_equal(result.gy, gy)
+    assert result.magnitude[0, 0] == pytest.approx(6 * math.sqrt(2))
+    np.testing.assert_array_equal(result.magnitude[1, 1:-1], [0, 0])
+    assert np.isnan(result.orientation[1, 1:-1]).all()
