@@ -272,6 +272,7 @@ adicionado ao Git. Commits e pushes desta etapa após o HEAD inicial `898d5d6`:
 | `9b0298b` | `docs: update project status for signal extraction` | README reflete situação real | confirmado |
 | `9f8e2ae` | `test: measure synthetic waveform raster error` | mede erro contra oráculo raster sintético | confirmado |
 | `2d82249` | `docs: record partial signal extraction validation` | critérios, métricas e limites observados | confirmado |
+| `26ad87d` | `docs: record full signal extraction test runs` | atualiza `docs/validation_plan.md` com 159 aprovações em `-v` e `-q` | confirmado |
 
 O hash do commit deste relatório deve ser informado no encerramento, sem
 autorreferência dentro do próprio documento.
