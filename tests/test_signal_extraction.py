@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 from PIL import Image
 
+from src import signal_extraction
 from src.preprocessing import preprocess_graph
 from src.signal_extraction import (
     TimeCalibration,
@@ -82,6 +83,25 @@ def test_interpolates_only_short_internal_gaps_and_preserves_end_gaps():
     assert estimated.tolist() == [False, False, True, True, False, False, False, False, False, False]
     assert np.isnan(result[5:8]).all()
     np.testing.assert_array_equal(np.isnan(values), [True, False, True, True, False, True, True, True, False, True])
+
+
+def test_tracks_once_and_keeps_interpolated_column_separate(monkeypatch):
+    mask = np.zeros((5, 3), dtype=bool)
+    mask[1, 0] = True
+    mask[3, 2] = True
+    track = signal_extraction._track_candidates
+    calls = []
+
+    def count_tracking(candidates, step):
+        calls.append(candidates)
+        return track(candidates, step)
+
+    monkeypatch.setattr(signal_extraction, "_track_candidates", count_tracking)
+    trace = extract_waveform(mask, 2)
+    assert len(calls) == 1
+    np.testing.assert_array_equal(trace.y_local, [1, 2, 3])
+    np.testing.assert_array_equal(trace.observed, [True, False, True])
+    np.testing.assert_array_equal(trace.interpolated, [False, True, False])
 
 
 def test_resamples_half_second_to_2500_finite_float_samples():
