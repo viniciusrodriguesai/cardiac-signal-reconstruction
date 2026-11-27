@@ -5,6 +5,8 @@ import math
 import numpy as np
 import pytest
 
+from src import filtering
+from src.correlation import correlate2d
 from src.filtering import gaussian_filter, gaussian_kernel, sobel_filter
 
 
@@ -144,3 +146,49 @@ def test_sobel_constant_field_including_all_borders_and_corners():
     assert result.magnitude[0, 0] == pytest.approx(6 * math.sqrt(2))
     np.testing.assert_array_equal(result.magnitude[1, 1:-1], [0, 0])
     assert np.isnan(result.orientation[1, 1:-1]).all()
+
+
+def test_all_spatial_responses_delegate_to_custom_correlation(monkeypatch):
+    assert filtering.correlate2d is correlate2d
+    calls = []
+    responses = iter([np.array([[0.75]]), np.array([[3.0]]), np.array([[4.0]])])
+
+    def spy(image, kernel):
+        calls.append((image, np.asarray(kernel)))
+        return next(responses)
+
+    image = np.ones((1, 1), dtype=bool)
+    monkeypatch.setattr(filtering, "correlate2d", spy)
+    gaussian = gaussian_filter(image, 3, SLIDE_SIGMA)
+    gradient = sobel_filter(image)
+    assert len(calls) == 3
+    for (received, weights), expected in zip(
+        calls,
+        [SLIDE_KERNEL, [[-1, 0, 1], [-2, 0, 2], [-1, 0, 1]],
+         [[-1, -2, -1], [0, 0, 0], [1, 2, 1]]],
+        strict=True,
+    ):
+        assert received is image
+        np.testing.assert_allclose(weights, expected, rtol=0, atol=ATOL)
+    assert (gaussian.item(), gradient.gx.item(), gradient.gy.item()) == (0.75, 3, 4)
+    assert gradient.magnitude.item() == 5
+
+
+def test_filters_preserve_inputs_and_repeat_exactly():
+    image = np.array([[0, 2, 3], [-4, 1, 3]], dtype=np.int16)
+    original = image.copy()
+    image.flags.writeable = False
+    kernel = gaussian_kernel(3, 0.55)
+    kernel.fill(0)
+    assert gaussian_kernel(3, 0.55).sum() == pytest.approx(1)
+    first = gaussian_filter(image, 5, 1.1)
+    second = gaussian_filter(image, 5, 1.1)
+    np.testing.assert_array_equal(first, second)
+    assert first.shape == image.shape and not np.shares_memory(first, image)
+    gradient = sobel_filter(image)
+    repeated = sobel_filter(image)
+    for name in ("gx", "gy", "magnitude", "orientation"):
+        values = getattr(gradient, name)
+        np.testing.assert_array_equal(values, getattr(repeated, name))
+        assert values.shape == image.shape and not np.shares_memory(values, image)
+    np.testing.assert_array_equal(image, original)
