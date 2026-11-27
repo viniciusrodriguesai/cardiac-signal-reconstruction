@@ -3,9 +3,11 @@
 from dataclasses import dataclass
 from hashlib import sha256
 from io import BytesIO
+import json
 from pathlib import Path
 import struct
 from tempfile import NamedTemporaryFile
+from time import perf_counter
 import wave
 
 import numpy as np
@@ -218,3 +220,65 @@ def compute_quantization_metrics(values: NDArray, restored: NDArray) -> dict:
         "mse": mse, "rmse": rmse, "max_abs_error": float(np.max(np.abs(error))),
         "sqnr_db": float(sqnr) if sqnr is not None else None,
     }
+
+
+def reconstruct_audio(output_root: Path) -> dict:
+    """Exporta o conjunto calibrado e registra as evidências locais da conversão."""
+    started = perf_counter()
+    calibration_path = output_root / "intermediate/time_calibration/time_calibration_metadata.json"
+    calibration = json.loads(calibration_path.read_text(encoding="utf-8"))
+    panels = {item["signal"]: item for item in calibration["results"]}
+    if len(calibration["results"]) != len(SIGNAL_NAMES) or panels.keys() != set(SIGNAL_NAMES):
+        raise ValueError("A calibração precisa identificar Normal, Still e VSD uma vez cada.")
+    series = {
+        name: load_calibrated_audio(output_root / "waveforms" / name / "resampled_5000hz.npz",
+                                    panels[name])
+        for name in SIGNAL_NAMES
+    }
+    gain = compute_shared_gain(*(item.values for item in series.values()))
+    audio_dir = output_root / "audio"
+    evidence_dir = output_root / "intermediate/audio_export"
+    audio_dir.mkdir(parents=True, exist_ok=True)
+    results = []
+    for name, item in series.items():
+        panel_start = perf_counter()
+        combined_path = audio_dir / f"{name}.wav"
+        codes, saturated = quantize_pcm16(item.values, gain)
+        export_wav(combined_path, codes)
+        decoded, header = validate_wav(combined_path, codes)
+        restored = decoded.astype(np.float64) / gain
+        metrics = compute_quantization_metrics(item.values, restored)
+        directory = evidence_dir / name
+        directory.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            directory / "samples.npz", time_relative_seconds=item.times,
+            time_absolute_seconds=item.absolute_times, boundary_held=item.boundary_held,
+            before_pcm_px=item.values, quantized_pcm16=codes, decoded_pcm16=decoded,
+            decoded_px=restored, quantization_error_px=restored - item.values,
+        )
+        results.append({
+            "signal": name, "input_npz_sha256": item.source_sha256,
+            "input_dtype": str(item.values.dtype), "input_shape": list(item.values.shape),
+            "input_nan_count": int(np.count_nonzero(np.isnan(item.values))),
+            "input_infinite_count": int(np.count_nonzero(np.isinf(item.values))),
+            "calibrated_start_seconds": panels[name]["axis"]["t0"],
+            "calibrated_end_seconds": panels[name]["axis"]["t1"],
+            "sample_interval_seconds": 1 / SAMPLE_RATE, "last_sample_seconds_relative": float(item.times[-1]),
+            "boundary_hold_sample_indices": np.flatnonzero(item.boundary_held).tolist(),
+            "metrics_px": metrics, "saturated_samples": saturated,
+            "pcm_min": int(decoded.min()), "pcm_max": int(decoded.max()),
+            "wav_sha256": sha256(combined_path.read_bytes()).hexdigest(), "header": header,
+            "elapsed_seconds": perf_counter() - panel_start,
+        })
+    if len({item["wav_sha256"] for item in results}) != len(SIGNAL_NAMES):
+        raise ValueError("Os três WAVs oficiais devem conter dados distintos.")
+    metadata = {
+        "source_figure_sha256": calibration["source_sha256"],
+        "gain_codes_per_pixel": gain, "peak_fraction_of_positive_full_scale": PEAK_FRACTION,
+        "quantization_step_pixels": 1 / gain,
+        "global_input_peak_pixels": max(float(np.abs(item.values).max()) for item in series.values()),
+        "results": results, "distinct_wav_files": True, "elapsed_seconds": perf_counter() - started,
+    }
+    path = evidence_dir / "audio_export_metadata.json"
+    path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
+    return metadata
