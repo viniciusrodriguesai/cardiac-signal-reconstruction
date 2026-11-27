@@ -222,6 +222,40 @@ def compute_quantization_metrics(values: NDArray, restored: NDArray) -> dict:
     }
 
 
+def _save_comparison(path: Path) -> None:
+    """Plota as ondas alinhadas, o erro e a distribuição dos três painéis."""
+    from matplotlib.figure import Figure
+
+    figure = Figure(figsize=(14, 8), layout="constrained")
+    axes = figure.subplots(3, 3, sharex="col", sharey="col",
+                           width_ratios=(3, 2, 1.6))
+    for name, (waveform, residual, histogram) in zip(SIGNAL_NAMES, axes, strict=True):
+        with np.load(path.parent / name / "samples.npz", allow_pickle=False) as data:
+            time_ms = 1000 * data["time_relative_seconds"]
+            original, restored = data["before_pcm_px"], data["decoded_px"]
+            error = data["quantization_error_px"]
+        waveform.plot(time_ms, original, label="Etapa 7", color="#1b4973", linewidth=1.5)
+        waveform.plot(time_ms, restored, "--", label="WAV relido", color="#c25732", linewidth=0.85)
+        waveform.set_ylabel(f"{name.capitalize()}\nAmplitude (px)")
+        residual.plot(time_ms, 1000 * error, color="#1b4973", linewidth=0.7)
+        histogram.hist([original, restored], bins=np.linspace(-65, 65, 53), histtype="step",
+                       color=["#1b4973", "#c25732"], log=True)
+        for axis in (waveform, residual, histogram):
+            axis.grid(alpha=0.2)
+    for axis, title in zip(axes[0], ("Formas de onda", "Erro WAV − Etapa 7", "Distribuição"),
+                           strict=True):
+        axis.set_title(title)
+    axes[0, 0].legend(loc="upper right")
+    for axis in axes[:, 1]:
+        axis.set_ylabel("Erro (milésimos de px)")
+    for axis in axes[:, 2]:
+        axis.set_ylabel("Amostras")
+    for axis in axes[-1, :2]:
+        axis.set_xlabel("Tempo relativo (ms)")
+    axes[-1, 2].set_xlabel("Amplitude (px)")
+    figure.savefig(path, dpi=150)
+
+
 def reconstruct_audio(output_root: Path) -> dict:
     """Exporta o conjunto calibrado e registra as evidências locais da conversão."""
     started = perf_counter()
@@ -272,12 +306,16 @@ def reconstruct_audio(output_root: Path) -> dict:
         })
     if len({item["wav_sha256"] for item in results}) != len(SIGNAL_NAMES):
         raise ValueError("Os três WAVs oficiais devem conter dados distintos.")
+    plot_started = perf_counter()
+    _save_comparison(evidence_dir / "waveform_comparison.png")
     metadata = {
         "source_figure_sha256": calibration["source_sha256"],
         "gain_codes_per_pixel": gain, "peak_fraction_of_positive_full_scale": PEAK_FRACTION,
         "quantization_step_pixels": 1 / gain,
         "global_input_peak_pixels": max(float(np.abs(item.values).max()) for item in series.values()),
-        "results": results, "distinct_wav_files": True, "elapsed_seconds": perf_counter() - started,
+        "results": results, "distinct_wav_files": True,
+        "plot_elapsed_seconds": perf_counter() - plot_started,
+        "elapsed_seconds": perf_counter() - started,
     }
     path = evidence_dir / "audio_export_metadata.json"
     path.write_text(json.dumps(metadata, indent=2, ensure_ascii=False, allow_nan=False), encoding="utf-8")
