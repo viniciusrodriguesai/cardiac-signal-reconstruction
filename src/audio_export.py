@@ -17,6 +17,8 @@ from numpy.typing import NDArray
 SAMPLE_RATE = 5_000
 SAMPLE_COUNT = 2_500
 DURATION = SAMPLE_COUNT / SAMPLE_RATE
+# 1 ps absorve arredondamento float64 e é 200 milhões de vezes menor que 1 frame.
+TIME_TOLERANCE_SECONDS = 1e-12
 SIGNAL_NAMES = ("normal", "still", "vsd")
 PCM_MIN = -32_768
 PCM_MAX = 32_767
@@ -69,7 +71,7 @@ def validate_audio_signal(
     """Confere o contrato da série calibrada, sem alterar as amostras."""
     if not isinstance(sample_rate, (int, np.integer)) or sample_rate != SAMPLE_RATE:
         raise ValueError("A taxa deve ser um inteiro igual a 5.000 Hz.")
-    if duration != DURATION:
+    if not np.isclose(duration, DURATION, rtol=0, atol=TIME_TOLERANCE_SECONDS):
         raise ValueError("A duração calibrada deve ser de 0,500 s.")
     samples = np.asarray(values)
     if samples.dtype != np.float64:
@@ -99,13 +101,16 @@ def load_calibrated_audio(path: Path, calibration: dict) -> CalibratedAudio:
     if (
         any(array.shape != samples.shape or array.dtype != np.float64
             for array in (times, absolute_times))
-        or not np.allclose(times, expected_times, rtol=0, atol=1e-12)
-        or not np.allclose(absolute_times, start + expected_times, rtol=0, atol=1e-12)
-        or not np.isclose(end - start, duration, rtol=0, atol=1e-12)
+        or not np.allclose(times, expected_times, rtol=0, atol=TIME_TOLERANCE_SECONDS)
+        or not np.allclose(absolute_times, start + expected_times, rtol=0,
+                           atol=TIME_TOLERANCE_SECONDS)
+        or not np.isclose(end - start, duration, rtol=0, atol=TIME_TOLERANCE_SECONDS)
         or calibration["sample_rate_hz"] != rate
-        or calibration["duration_seconds"] != duration
+        or not np.isclose(calibration["duration_seconds"], duration, rtol=0,
+                          atol=TIME_TOLERANCE_SECONDS)
         or calibration["sample_count"] != samples.size
-        or not np.isclose(calibration["last_sample_seconds_relative"], times[-1], rtol=0, atol=1e-12)
+        or not np.isclose(calibration["last_sample_seconds_relative"], times[-1],
+                          rtol=0, atol=TIME_TOLERANCE_SECONDS)
         or held.shape != samples.shape or held.dtype != np.bool_
         or np.flatnonzero(held).tolist() != calibration["boundary_hold_sample_indices"]
     ):
