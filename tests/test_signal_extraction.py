@@ -67,6 +67,9 @@ def test_preserves_synthetic_sinusoid_extrema_at_raster_resolution():
     mask = np.zeros((40, width), dtype=bool)
     mask[center, x] = True
     result = extract_waveform(mask, baseline_y=20, max_step=4)
+    # O oráculo usa a função seno e o arredondamento do raster, sem chamar o rastreador.
+    expected_amplitude = 20 - center
+    assert np.mean(np.abs(result.amplitude_pixels - expected_amplitude)) == pytest.approx(0)
     assert np.max(result.amplitude_pixels) == pytest.approx(8)
     assert np.min(result.amplitude_pixels) == pytest.approx(-8)
 
