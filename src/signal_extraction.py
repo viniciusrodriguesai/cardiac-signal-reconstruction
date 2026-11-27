@@ -104,7 +104,6 @@ def _track_candidates(candidates: list[list[float]], max_step: float) -> FloatAr
     """Escolhe um caminho de mínimo custo, penalizando saltos entre colunas."""
     n = len(candidates)
     path = np.full(n, np.nan, dtype=np.float64)
-    # Cada trecho contínuo tem uma inicialização determinística pela banda central.
     i = 0
     while i < n:
         if not candidates[i]:
@@ -183,8 +182,8 @@ def extract_waveform(
     if not np.isfinite(step) or step <= 0:
         raise ValueError("max_step deve ser positivo e finito.")
     y = _track_candidates(candidates, step)
+    observed = np.isfinite(y)
     y, interpolated = interpolate_missing_samples(y, max_gap)
-    observed = np.isfinite(_track_candidates(candidates, step))
     ambiguous = count > 1
     minima = np.array([min(c) if c else np.nan for c in candidates], dtype=np.float64)
     maxima = np.array([max(c) if c else np.nan for c in candidates], dtype=np.float64)
