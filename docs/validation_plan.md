@@ -130,7 +130,7 @@ na Etapa 5. V06–V12 permanecem planejados.
 |---|---|---|
 | V01 Três regiões | Figure1.png e versões sintéticas com três quadros | exatamente três ROIs, ordem correta, sem recortes manuais no pipeline |
 | V02 Limites ROI | sobrepor caixas à imagem, revisar e comparar referência de avaliação | conter área útil sem perder extremos; documentar erro de borda em pixels |
-| V03 Grade | sintético com curva conhecida + grade, depois imagem oficial | Executado. 1.013 pixels visíveis de grade eliminados no sintético e quatro controles de grade removidos por painel oficial. |
+| V03 Grade | sintético com curva conhecida + grade, depois imagem oficial | Executado. 1.003 pixels visíveis de grade eliminados no sintético e quatro controles de grade removidos por painel oficial. |
 | V04 Textos/eixos | rótulos pretos e azuis, escalas, S1/S2/SM/VSD | Executado. Rótulos desconectados removidos. O teste com contato preservou o sinal e detectou incerteza. |
 | V05 Preservação | comparar máscara extraída com curva sintética conhecida | Executado. Precisão, recall, F1 e IoU iguais a 1,000 no sintético sem contato. Figura oficial com cobertura de 99,55% a 100% e sem lacunas internas. |
 | V06 Filtragem | impulso, constante e rampa; chamadas monitoradas | máscaras corretas e uso da correlação própria; efeitos de borda identificados |
