@@ -8,6 +8,9 @@ SAMPLE_RATE = 5_000
 SAMPLE_COUNT = 2_500
 DURATION = SAMPLE_COUNT / SAMPLE_RATE
 SIGNAL_NAMES = ("normal", "still", "vsd")
+PCM_MIN = -32_768
+PCM_MAX = 32_767
+PEAK_FRACTION = 0.95
 
 
 def _real_vector(values: NDArray) -> NDArray[np.float64]:
@@ -22,6 +25,19 @@ def _real_vector(values: NDArray) -> NDArray[np.float64]:
     if not np.isfinite(samples).all():
         raise ValueError("As amplitudes devem ser finitas em float64.")
     return samples
+
+
+def compute_shared_gain(*signals: NDArray) -> float:
+    """Leva o maior módulo do conjunto a 95% do limite positivo do PCM."""
+    if not signals:
+        raise ValueError("Forneça pelo menos uma série para calcular o ganho.")
+    peak = max(float(np.abs(_real_vector(signal)).max()) for signal in signals)
+    if peak == 0:
+        return 1.0
+    gain = PEAK_FRACTION * PCM_MAX / peak
+    if not np.isfinite(gain):
+        raise ValueError("O pico é pequeno demais para um ganho finito em float64.")
+    return gain
 
 
 def validate_audio_signal(
