@@ -10,6 +10,9 @@ A preparação e as verificações preliminares constam nos
 [da Etapa 2](development_reports/02_correlation.md).
 A Etapa 5 executou V03–V05 com 25 casos adicionais e 103 aprovações totais.
 Veja o [Relatório 05](development_reports/05_graphical_elements_removal.md).
+A Etapa 6 executou V06 nos três painéis oficiais e acrescentou 46 casos.
+A suíte completa aprovou 149 casos nos modos `-v` e `-q`, com zero falhas
+e zero ignorados. Veja o [Relatório 06](development_reports/06_spatial_filtering.md).
 
 ## Política de evidências
 
@@ -100,6 +103,17 @@ coincidiu com a matriz acima, calculada na Etapa 1.
 - Repetir as operações em memória após aquecimento, cronometrar separadamente
   as alternativas e repetir a suíte completa com os anexos oficiais íntegros.
 
+V06 foi executado. Um teste de delegação verificou uma chamada ao operador
+próprio para Gaussiano e duas para Sobel. O oráculo sintético confirmou a
+atenuação de um ponto isolado e o preenchimento de uma lacuna conhecida com
+a máscara 5 × 5. As quatro Gaussianas e o Sobel direto e encadeado foram
+repetidos em Normal, Still e VSD, com uma chamada de aquecimento e três
+cronometradas por operação. No VSD, a variante 5 × 5 com sigma de 1,10 px
+preencheu 872 de 1.603 separações horizontais de 1–3 px no diagnóstico
+a 0,50. As máscaras limpas e réguas exportadas coincidiram por pixel com as
+da Etapa 5. Os 103 testes anteriores também passaram em uma execução
+isolada. Os níveis diagnósticos servem à comparação 2D.
+
 ### Critérios da Etapa 5 (V03–V05)
 
 - Compor camadas sintéticas independentes de curva, grade e outros elementos.
@@ -145,7 +159,7 @@ disjuntas e idênticas às referências independentes, com IoU 1,000, cobertura
 de 100% e erro zero. A inspeção dos PNGs confirmou os extremos dos traçados
 e as marcações temporais. Os 21 casos passaram, inclusive a resolução
 variada e os cenários de falha. V03–V05 foram executados
-na Etapa 5. V06–V12 permanecem planejados.
+na Etapa 5, e V06 na Etapa 6. V07–V12 permanecem planejados.
 
 | Caso | Procedimento | Critério / evidência |
 |---|---|---|
@@ -154,7 +168,7 @@ na Etapa 5. V06–V12 permanecem planejados.
 | V03 Grade | sintético com curva conhecida + grade, depois imagem oficial | Executado. 1.003 pixels visíveis de grade eliminados no sintético e quatro controles de grade removidos por painel oficial. |
 | V04 Textos/eixos | rótulos pretos e azuis, escalas, S1/S2/SM/VSD | Executado. Rótulos desconectados removidos. O teste com contato preservou o sinal e detectou incerteza. |
 | V05 Preservação | comparar máscara extraída com curva sintética conhecida | Executado. Precisão, recall, F1 e IoU iguais a 1,000 no sintético sem contato. Figura oficial com cobertura de 99,55% a 100% e sem lacunas internas. |
-| V06 Filtragem | impulso, constante e rampa; chamadas monitoradas | máscaras corretas e uso da correlação própria; efeitos de borda identificados |
+| V06 Filtragem | impulso, constante, rampa, degraus, estruturas conhecidas, três painéis oficiais e chamadas monitoradas | Executado. Máscaras, sinais, normas, zero padding, uso da correlação própria e preservação da entrada verificados. Comparações 2D e tempos no Relatório 06. |
 | V07 Extração | linha, senoide sintética e pico com múltiplos candidatos | erro vertical e continuidade; avaliar VSD separado, sem selecionar só a média |
 | V08 Eixo vertical | pontos acima/abaixo da linha de base | amplitude positiva acima; baseline e escala documentadas |
 | V09 Tempo | usar duas ou mais marcas x/t e verificar marcas intermediárias | α coerente em segundos/pixel; intervalos visuais de 0,5 s confirmados |
