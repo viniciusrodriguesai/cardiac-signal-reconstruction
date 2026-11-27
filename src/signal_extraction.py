@@ -113,6 +113,8 @@ def _track_candidates(candidates: list[list[float]], max_step: float) -> FloatAr
         while j < n and candidates[j]:
             j += 1
         layers = candidates[i:j]
+        # Todas as bandas iniciais têm custo zero; argmin resolve empates
+        # pela primeira banda na ordem vertical da imagem.
         costs = np.zeros(len(layers[0]), dtype=np.float64)
         back: list[NDArray[np.int64]] = []
         for previous, current in zip(layers, layers[1:]):
