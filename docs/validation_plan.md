@@ -171,9 +171,9 @@ na Etapa 5, e V06 na Etapa 6. V07–V12 permanecem planejados.
 | V06 Filtragem | impulso, constante, rampa, degraus, estruturas conhecidas, três painéis oficiais e chamadas monitoradas | Executado. Máscaras, sinais, normas, zero padding, uso da correlação própria e preservação da entrada verificados. Comparações 2D e tempos no Relatório 06. |
 | V07 Extração | linha, senoide sintética e pico com múltiplos candidatos | erro vertical e continuidade; avaliar VSD separado, sem selecionar só a média |
 | V08 Eixo vertical | pontos acima/abaixo da linha de base | amplitude positiva acima; baseline e escala documentadas |
-| V09 Tempo | usar duas ou mais marcas x/t e verificar marcas intermediárias | α coerente em segundos/pixel; intervalos visuais de 0,5 s confirmados |
+| V09 Tempo | reconhecer decimais, associar rótulos à grade e testar múltiplas marcas | Executado. 11 leituras aceitas por painel, escalas crescentes, duração de 0,500 s e resíduo máximo inferior a 0,687 ms. |
 | V10 Lacunas | remover pontos conhecidos de sintético | interpolação mantém observados; erro medido nas lacunas; rejeitar lacunas excessivas |
-| V11 Reamostragem | sinal de tempo conhecido e malha uniforme | passo 1/5000 s; não afirmar aumento de informação pelo maior N |
+| V11 Reamostragem | sinal de tempo conhecido e malha uniforme | Executado em sintéticos e na Figure1.png. 2.500 amostras float64 finitas por painel, passo 0,0002 s e estimativas de borda marcadas. |
 | V12 Incerteza | variar localização em ±1 pixel | registrar impacto na amplitude e tempo, sem alegar fidelidade acústica original |
 
 Uma referência manual de avaliação, se criada em etapa autorizada, serve somente
@@ -181,7 +181,7 @@ para medir o algoritmo; não poderá substituir o processamento automático fina
 Não há ground truth acústico neste conjunto. Inspeção visual é necessária, mas
 sozinha não deve ser chamada de medida objetiva de fidelidade sonora.
 
-### Execução parcial da Etapa 7
+### Primeira execução da Etapa 7
 
 Critérios usados nesta avaliação: arrays sintéticos conhecidos devem apresentar
 erro absoluto médio ≤ 0,5 pixel na posição central rasterizada, erro de pico/vale
@@ -211,9 +211,22 @@ aprovou 159, reprovou 0 e ignorou 0 em 29,17 s. O relatório 07 registra
 ambos os comandos e versões. Ver também
 `outputs/intermediate/signal_extraction/` local.
 
-V09 continua pendente; portanto V11 só foi demonstrado em dados sintéticos.
-V07–V08 e V10 têm cobertura sintética parcial; V12 e as métricas de comparação
-com marcadores temporais oficiais continuam pendentes.
+### Continuação e conclusão da Etapa 7
+
+| Verificação | Resultado medido |
+|---|---|
+| OCR independente | Decimais sintéticos `27.04`, `8,693` e `5.12` cobrem os dez algarismos e os dois separadores. Variam em largura e altura. A régua vazia é rejeitada. |
+| Associação e consistência | Grades regulares e irregulares, texto deslocado, colisão de caixas, escalas decrescentes, extremo ausente ou incompatível e hipótese alternativa sustentada por múltiplas marcas. |
+| Figura oficial | Normal 5,665–6,165 s, Still 1,345–1,845 s e VSD 1,085–1,585 s. Todos os 33 rótulos aceitos têm hipótese visual. |
+| V10–V11, bordas | Extensão constante configurada em até 2 px, aplicada a 1, 3 e 1 amostra respectivamente. Testes rejeitam lacuna interna e bordas descobertas além da configuração. |
+| V11, amplitudes | Valores finitos, amplitudes dentro do intervalo de origem e amostras interiores conferidas por combinação ponderada dos pontos raster adjacentes. |
+| V12, incerteza temporal | ±1 px em x corresponde a aproximadamente ±0,75 ms com a escala medida. Os resíduos observados e os índices ambíguos estão nos metadados locais. A incerteza vertical continua visível nas faixas do raster. |
+
+`python -m pytest -q` aprovou 174 testes em 53,72 s, incluindo os 159
+anteriores. `python -m tests.time_calibration_experiments` gerou as evidências
+em `outputs/intermediate/time_calibration/` e os arquivos NPZ em
+`outputs/waveforms/`. Procedimentos e resultados completos no
+[relatório da Etapa 7](development_reports/07_signal_extraction.md).
 
 ## Áudio: planejado para a Etapa 8
 
