@@ -1,6 +1,6 @@
 # Plano completo de desenvolvimento
 
-As **Etapas 1–5** foram concluídas. As etapas 6–10 descrevem o trabalho
+As **Etapas 1–6** foram concluídas. As etapas 7–10 descrevem o trabalho
 planejado. Cada uma começa após autorização explícita e leitura de AGENTS.md,
 dos requisitos e dos relatórios anteriores.
 
@@ -109,17 +109,25 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 
 - **Objetivo:** aplicar suavização/detecção de estrutura com a correlação do grupo.
 - **Requisitos:** R08, R14–R15.
-- **Arquivos:** src/filtering.py, tests/test_filtering.py, 06_spatial_filtering.md.
-- **Algoritmos previstos:** construir máscara gaussiana discreta e máscaras Sobel,
-  correlacionar e interpretar respostas; definir ordem em relação à limpeza por evidência.
+- **Arquivos:** src/filtering.py, tests/test_filtering.py,
+  tests/filtering_experiments.py e 06_spatial_filtering.md.
+- **Método aplicado:** filtrar a máscara limpa com quatro Gaussianas
+  (3 × 3 e 5 × 5) e aplicar Sobel diretamente e após cada suavização.
+  Todas as aplicações usaram `correlate2d` com saída do tamanho da ROI.
 - **Teoria:** Gaussiana 2D, soma unitária para suavização, derivadas discretas,
   soma zero de máscaras diferenciais, norma do gradiente; S pp. 201–205, 223–230.
 - **Dependências:** correlação validada; imagens das Etapas 4–5.
-- **Testes:** impulso, rampa, região constante, sinal dos gradientes, resposta de borda
-  com padding, comprovação de uso da função própria e preservação de picos.
-- **Conclusão:** cada máscara/parâmetro justificado e correlação própria efetivamente usada.
-- **Riscos:** suavizar oscilações cardíacas finas; Sobel produz duas bordas por traço.
-- **Entregáveis:** filtros, testes, comparações locais e relatório.
+- **Testes executados:** 46 novos e 103 anteriores, com 149 aprovações.
+- **Conclusão:** R08 verificado em Normal, Still e VSD. O suporte 5 × 5
+  preencheu separações entre trechos próximos, sobretudo no VSD.
+- **Insumos para a Etapa 7:** máscara limpa e régua RGB com as caixas
+  originais. Manter as Gaussianas e o Sobel como informação auxiliar.
+  No VSD denso, consultar a máscara e o Sobel direto antes de qualquer
+  mapa suavizado. No Normal, 3 × 3 com sigma de 0,55 px é o mapa gaussiano
+  auxiliar de menor alteração. No Still, usar a mesma variante apenas
+  para comparação, com atenção ao trecho SM.
+- **Entregáveis:** filtros, testes, comparações locais e
+  [relatório da Etapa 6](development_reports/06_spatial_filtering.md).
 - **Domínio:** diferenças entre curva, borda da curva e resposta de um filtro.
 
 ## 7. Extração e amostragem das curvas
