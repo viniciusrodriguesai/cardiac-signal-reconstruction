@@ -55,7 +55,20 @@ def _stage(name: str, timings: dict, progress: Callable[[str], None] | None) -> 
 
 def _publish(staging: Path, root: Path) -> None:
     """Preserva os arquivos anteriores até que as três saídas estejam prontas."""
-    targets = [*(Path("audio") / f"{name}.wav" for name in SIGNAL_NAMES), EVIDENCE_DIR]
+    lock = root / ".reconstruction-publishing"
+    try:
+        lock.mkdir()
+    except FileExistsError as error:
+        raise ValueError(f"Publicação já iniciada neste diretório: {lock}") from error
+    try:
+        _replace_outputs(staging, root)
+    finally:
+        lock.rmdir()
+
+
+def _replace_outputs(staging: Path, root: Path) -> None:
+    """Substitui apenas as saídas gerenciadas e restaura os destinos em caso de erro."""
+    targets = [Path("audio") / f"{name}.wav" for name in SIGNAL_NAMES] + [EVIDENCE_DIR]
     backup = staging / "previous"
     backup.mkdir()
     installed: list[Path] = []
@@ -231,12 +244,12 @@ def run_pipeline(
 ) -> dict:
     """Reconstrói três WAVs desde um PNG, sem ler intermediários anteriores."""
     start = perf_counter()
-    input_path = Path(input_path).resolve()
-    output_root = Path(output_root).resolve()
     timings: dict[str, float] = {}
     with _stage("Leitura e validação da imagem", timings, progress):
-        managed_paths = [output_root / "audio" / f"{name}.wav" for name in SIGNAL_NAMES]
-        if input_path in managed_paths or input_path.is_relative_to(output_root / EVIDENCE_DIR):
+        input_path = Path(input_path).resolve()
+        output_root = Path(output_root).resolve()
+        managed_paths = [(output_root / "audio" / f"{name}.wav").resolve() for name in SIGNAL_NAMES]
+        if input_path in managed_paths or input_path.is_relative_to((output_root / EVIDENCE_DIR).resolve()):
             raise ValueError("A imagem de entrada não pode ocupar um caminho gerado pelo pipeline.")
         raw = input_path.read_bytes()
         with Image.open(BytesIO(raw)) as source:
