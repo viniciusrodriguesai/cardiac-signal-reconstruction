@@ -168,3 +168,177 @@ O áudio conserva a duração, a frequência e a sequência de cada série.
 A transformação de amplitude aplica apenas ganho, arredondamento e
 clipping de proteção. As estimativas de borda vieram da Etapa 7 e ficam
 identificadas nas evidências locais.
+
+## 4. Resultados medidos
+
+### Entradas e tempo
+
+O confronto direto dos três NPZ com os metadados confirmou 11 rótulos
+aceitos e crescentes por painel, em intervalos de 0,050 s, totalizando
+33 rótulos. Cada NPZ contém um vetor de amplitude de forma `(2500,)`
+e tipo `float64`, zero NaN e zero infinito. Os tempos relativos são
+`n/5000`, os absolutos somam o início calibrado e as máscaras coincidem
+com os índices de extensão da Etapa 7.
+
+| Sinal | Intervalo calibrado (s) | Índices com extensão de borda |
+|---|---|---|
+| Normal | 5,665–6,165 | 2499 |
+| Still | 1,345–1,845 | 2497, 2498, 2499 |
+| VSD | 1,085–1,585 | 0 |
+
+Os NPZ originais foram lidos sem alteração. Seus hashes foram medidos
+antes da implementação, comparados com o JSON da conversão e conferidos
+novamente após repetir a exportação.
+
+| Sinal | SHA-256 de `resampled_5000hz.npz` |
+|---|---|
+| Normal | `49dbd80e3ab7d1e09f445074fc1f9c7d3a879eade51bea24c83c2b3f54e6937c` |
+| Still | `24946b864e5f045e746cd81d36e6c96536dcbd6f9bc64ae9c8ad32b35b21b504` |
+| VSD | `8e58cdf133a648c48d01c212531c40d03dfbf6880e377db51c3906a14999bedb` |
+
+### Ganho, estatísticas e erro
+
+O pico global foi **62,1465287103 px**, no Normal. O ganho calculado
+foi **500,8912105951 códigos/px** e o alvo antes do arredondamento,
+31.128,65 códigos. O passo foi **0,0019964415004 px** e seu semipasso
+foi **0,0009982207502 px**. O pico de código resultante foi 31.129.
+
+| Sinal | Série | Mínimo (px) | Máximo (px) | Média (px) | Desvio (px) | RMS (px) |
+|---|---|---:|---:|---:|---:|---:|
+| Normal | Entrada | −51,845919 | 62,146529 | −0,087118 | 7,904367 | 7,904847 |
+| Normal | WAV reconvertido | −51,845589 | 62,147227 | −0,087116 | 7,904366 | 7,904846 |
+| Still | Entrada | −46,017333 | 44,169372 | 0,223211 | 7,165075 | 7,168551 |
+| Still | WAV reconvertido | −46,017977 | 44,169272 | 0,223258 | 7,165075 | 7,168553 |
+| VSD | Entrada | −45,602997 | 45,075277 | −0,303434 | 9,607230 | 9,612021 |
+| VSD | WAV reconvertido | −45,602717 | 45,075656 | −0,303449 | 9,607236 | 9,612027 |
+
+| Sinal | Códigos PCM mín.–máx. | MAE (px) | MSE (px²) | RMSE (px) | Erro máx. (px) | SQNR (dB) | Saturadas |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Normal | −25.969 a 31.129 | 0,000499166 | 3,337655 × 10⁻⁷ | 0,000577724 | 0,000998203 | 82,723 | 0 |
+| Still | −23.050 a 22.124 | 0,000519090 | 3,630983 × 10⁻⁷ | 0,000602576 | 0,000998204 | 81,508 | 0 |
+| VSD | −22.842 a 22.578 | 0,000510071 | 3,519479 × 10⁻⁷ | 0,000593252 | 0,000998005 | 84,192 | 0 |
+
+### Análise por sinal
+
+As janelas abaixo foram escolhidas visualmente sobre a Figure1.png e
+o comparativo, apenas para análise. Um extremo local estrito é uma
+mudança de sinal entre as duas diferenças de amostras adjacentes,
+sem platôs. A medição verifica o comportamento do traçado já extraído.
+
+| Sinal e janela relativa | Extremos estritos antes e depois, nos mesmos índices | Faixa antes → depois (px) |
+|---|---:|---|
+| Normal, S1, 90–170 ms | 15 | [−33,433371; 62,146529] → [−33,432409; 62,147227] |
+| Normal, S2, 360–420 ms | 12 | [−51,845919; 52,928312] → [−51,845589; 52,927661] |
+| Still, SM, 180–240 ms | 15 | [−11,285801; 11,942738] → [−11,285884; 11,942713] |
+| VSD, região densa, 120–320 ms | 67 | [−45,602997; 45,075277] → [−45,602717; 45,075656] |
+
+- **Normal.** S1 e S2 preservaram os extremos locais nas janelas.
+  Nos primeiros 90 ms, a média de referência mudou de 0,014978 para
+  0,015018 px. Os 55 zeros exatos continuaram zero. Os extremos
+  globais ficaram nos mesmos índices 1944 e 652 (mínimo e máximo).
+- **Still.** As oscilações na região SM mantiveram os 15 extremos.
+  O RMS continua inferior ao dos outros dois sinais na unidade do
+  raster. Os 57 zeros exatos e os índices dos extremos globais
+  (1948 e 1967) foram preservados.
+- **VSD.** As oscilações densas, inclusive os extremos globais
+  (índices 634 e 1219), foram preservadas. Os 87 zeros exatos
+  continuaram zero. A maior variação entre amostras atribuível à
+  quantização foi de 0,001941 px, abaixo de um passo.
+
+Nenhum dos três sinais sofreu inversão de polaridade ou mapeamento
+de amplitude originalmente não nula a zero. Os maiores valores de
+`|e[n] − e[n−1]|` em Normal, Still e VSD foram 0,001886,
+0,001928 e 0,001941 px, respectivamente. Esse limite mede a alteração
+dos saltos entre amostras pela quantização. O tempo de todos os frames
+e a quantidade de amostras mantiveram-se exatamente iguais.
+
+### Cabeçalhos, arquivos e evidências
+
+Cada arquivo foi reaberto com `wave`: RIFF/WAVE, código PCM 1, `NONE`,
+little-endian, um canal, 2 bytes por amostra, 5.000 Hz, 2.500 frames,
+0,500 s, 44 bytes de cabeçalho, 5.000 bytes de dados e **5.044 bytes**
+no total. A releitura confirmou todos os 7.500 códigos, sem frames
+extras. Uma verificação separada interpretou o cabeçalho com `struct`
+e os bytes PCM como `<i2`, conferindo os códigos nos NPZ de evidência.
+Os hashes dos WAVs são distintos e se repetiram após nova exportação.
+
+| Arquivo local | SHA-256 |
+|---|---|
+| `outputs/audio/normal.wav` | `75358c64129564d75e6d7635cb34a44ec6d254a02a7c7a50e8b9fc3701503374` |
+| `outputs/audio/still.wav` | `9d39ca5f398522ecdaf18c07b8e3e7112bab684b8a4be823a1ade87f2ed6f8d2` |
+| `outputs/audio/vsd.wav` | `ae8e8b62d187f3903584c8b5f86a7cbe7a482fe164eb94adbc2ce4630b3535ca` |
+
+O diretório `outputs/intermediate/audio_export/` reúne
+`normal/samples.npz`, `still/samples.npz` e `vsd/samples.npz`,
+com os tempos, amplitudes de entrada, margens, códigos quantizados,
+códigos relidos, amplitudes reconvertidas e erros por amostra.
+`waveform_comparison.png` apresenta as formas de onda em eixos
+comuns, os erros em milésimos de pixel e os histogramas com contagens
+em escala logarítmica. A imagem de 2.100 × 1.200 px foi decodificada
+e inspecionada visualmente. `audio_export_metadata.json` preserva o
+ganho, o passo, a proveniência, o cabeçalho e as métricas completas.
+Os hashes dos insumos e dos WAVs permaneceram iguais em nova execução.
+O JSON inclui tempos de execução e pode variar entre rodadas.
+
+Na última execução de `main.py`, o processamento levou 5,600 s até a
+preparação do JSON. O gráfico respondeu por 5,500 s. Escrita, releitura
+e evidência numérica por painel levaram 23,7 ms (Normal), 17,8 ms
+(Still) e 20,1 ms (VSD), medidos pelo relógio monotônico.
+
+## 5. Validação executada e limitações
+
+| Comando | Coletados | Aprovados | Reprovados | Ignorados | Tempo do Pytest |
+|---|---:|---:|---:|---:|---:|
+| `python -m pytest -q` antes de editar | 174 | 174 | 0 | 0 | 52,44 s |
+| `python -m pytest -q tests/test_audio_export.py` | 56 | 56 | 0 | 0 | 10,49 s |
+| `python -m pytest -v` final | 230 | 230 | 0 | 0 | 77,70 s |
+| `python -m pytest -q` final | 230 | 230 | 0 | 0 | 90,57 s |
+
+Os 56 novos casos incluem 29 de quantização e entradas, 17 de escrita,
+releitura e corrupção WAV, três de métricas, seis de inconsistência
+dos metadados e um ensaio oficial dos três painéis. O teste oficial
+compara a totalidade do payload com um oráculo em Python escalar,
+usando `round` e `struct.pack("<2500h", ...)`. Foram testados
+separadamente os bytes de −32.768, −256, −1, 0, 258 e 32.767,
+além de truncamento, bytes extras e alterações no cabeçalho e no
+payload. O caso de overflow lança erro se NumPy detectar overflow,
+enquanto a função deve retornar os limites válidos e duas saturações.
+Nenhuma regressão foi encontrada. Os testes oficiais exigem as
+evidências locais das etapas anteriores e sinalizam ausência em
+clones sem esses materiais.
+
+Comandos na raiz, no PowerShell:
+
+```powershell
+pdftotext -layout docs/references/Especificacao_do_Trabalho_Pratico.pdf -
+pdftotext -f 124 -l 127 -layout docs/references/PDI2026.2.pdf -
+pdftotext -f 391 -l 391 -layout docs/references/PDI2026.2.pdf -
+pdftotext -f 405 -l 420 -layout docs/references/PDI2026.2.pdf -
+.\.venv\Scripts\python.exe main.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_audio_export.py
+.\.venv\Scripts\python.exe -m pytest -v
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m compileall -q main.py src tests
+.\.venv\Scripts\python.exe -m pip check
+```
+
+A compilação terminou com código zero e `pip check` informou
+`No broken requirements found.`. Os arquivos foram decodificados
+integralmente por Python. A primeira tentativa de acionar o áudio
+no Windows usou `winsound.SND_SYNC`, constante ausente nessa versão.
+O modo padrão de `winsound.PlaySound` já é síncrono. Com
+`SND_FILENAME | SND_NODEFAULT` as três chamadas retornaram sem erros.
+O comando equivalente com `System.Media.SoundPlayer` do README
+também executou os três arquivos. A sessão remota não forneceu retorno
+sonoro para escuta. A análise auditiva e a validação de ponta a ponta
+permanecem na Etapa 9.
+[Comando de reprodução](../../README.md#gerar-e-reproduzir-os-wavs).
+
+A reconstrução conserva a série da Etapa 7 e sua unidade relativa.
+A digitalização da figura limita a separação de picos próximos,
+a localização de transições mais rápidas que a resolução horizontal
+e a estimação em cruzamentos ou linhas espessas. Qualidade de reprodução,
+pressão sonora e fidelidade acústica à gravação original exigiriam
+observações e uma referência que não fazem parte dos dados locais.
+R11 e R12 foram verificados nos três arquivos. R16 tem evidência
+da forma de onda e R17 tem os áudios locais prontos para a entrega.
