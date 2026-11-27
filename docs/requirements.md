@@ -1,6 +1,6 @@
 # Requisitos e rastreabilidade
 
-Levantamento inicial em 25/11/2026, atualizado em 27/11/2026 na Etapa 9.
+Levantamento inicial em 25/11/2026, atualizado na Etapa 10.
 A fonte de verdade é a especificação de duas páginas, lida integralmente e
 conferida visualmente.
 As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
@@ -21,37 +21,38 @@ Originais e derivados locais não devem ser publicados, mesmo neste repositório
 
 ## Exigências oficiais
 
-A Etapa 9 verificou novamente R01–R12 no escopo da Figure1.png e dos anexos.
-Duas execuções do zero produziram saídas idênticas e coincidentes com a
-referência da Etapa 8. Os nomes R13–R17 incluem os entregáveis acadêmicos.
-A coluna de estado distingue a existência das evidências da entrega ao professor.
+As Etapas 9 e 10 verificaram R01–R12 no escopo da Figure1.png e dos anexos.
+Duas execuções do zero produziram saídas idênticas à referência da Etapa 8.
+A Etapa 10 preparou o relatório preliminar, o código, os áudios e os materiais
+de defesa. Os estados de R13–R23 distinguem preparação, escuta, revisão
+acadêmica e cumprimento de obrigações de entrega ou apresentação.
 [Relatório da Etapa 9](development_reports/09_integrated_validation.md)
 
-| ID | Obrigação verificável | Origem | Estado | Evidência ao encerrar a Etapa 9 |
+| ID | Obrigação verificável | Origem | Estado | Evidência disponível na Etapa 10 |
 |---|---|---|---|---|
-| R01 | Correlação genérica bidimensional, não normalizada, com máscara arbitrária | E p. 1, §2, Requisito 1 | Atendido | Máscaras quadradas, retangulares, pares, ímpares, negativas e fracionárias conferidas por oráculos manuais em `test_correlation.py`. |
-| R02 | Correlação do zero no domínio espacial | E p. 1, Requisito 1 | Atendido | Quatro laços em `src/correlation.py`, sem inversão. O teste integrado observa nove chamadas por meio dos filtros espaciais com as máscaras esperadas. |
-| R03 | Zero padding e preservação das dimensões | E p. 1, Requisito 1 | Atendido | Forma, âncora, centro, bordas e cantos verificados na suíte e nos anexos. |
-| R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | Atendido | Sete máscaras em cada uma das duas imagens nos 14 ensaios executados na Etapa 3. Os hashes dos anexos foram reconferidos na Etapa 9. [Relatório 03](development_reports/03_correlation_tests.md) |
-| R05 | Isolar automaticamente Normal, Still e VSD | E p. 1, Requisito 2, item 1 | Atendido | As três ROIs da execução integrada coincidiram pixel a pixel com as da Etapa 4. `detected_rois.png` e `metadata.json` registram ordem e caixas. |
-| R06 | Eliminar automaticamente a grade | E p. 1, Requisito 2, item 2 | Atendido | Máscaras de grade e rasters limpos iguais aos da Etapa 5. Cruzamentos são preservados nos pontos verificados. |
-| R07 | Remover eixos, escalas, marcas, textos e anotações | E p. 1, Requisito 2, item 2 | Atendido | Camadas em `raster.npz`, `masks_and_filters.png` e limpeza idêntica à Etapa 5. Cada régua temporal RGB é preservada separadamente. |
-| R08 | Aplicar filtros espaciais via correlação própria | E p. 1, Requisito 2, item 3 | Atendido | Gaussiano 3 × 3 e Sobel após suavização para os três painéis. Zero mudança de suporte a 0,5. Respostas assinadas e magnitude coincidem com a Etapa 6. |
-| R09 | Ler o eixo horizontal e mapear a duração | E p. 1, Requisito 2, item 4 | Atendido | 33 rótulos aceitos, 11 por painel. Duração de 0,500 s e resíduo absoluto máximo de 0,6862 ms. |
-| R10 | Mapear pixels para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | Atendido | Três séries float64 de 2.500 amostras a 5.000 Hz. Índices de extensão de borda anotados e trajetórias coincidentes com as da Etapa 7. |
-| R11 | Áudio PCM de 16 bits, mono, 5.000 amostras/s | E p. 1, Requisito 2, item 4 | Atendido | Cabeçalhos RIFF PCM, little-endian, 2.500 frames, 0,500 s e igualdade dos 7.500 códigos relidos. |
-| R12 | Salvar automaticamente os três WAVs com os nomes especificados | E p. 1, Requisito 2, item 5 | Atendido | `main.py` gera três arquivos distintos em `outputs/audio/` a partir do PNG original. |
-| R13 | Entregar código comentado e organizado | E p. 2, §3, item 1 | Parcialmente atendido | Scripts modulares, comentados e versionados para toda a reconstrução. Envio acadêmico pendente. |
-| R14 | Descrever os algoritmos e as máscaras no relatório | E p. 2, §3, item 2 | Parcialmente atendido | Os relatórios de desenvolvimento 02, 06 e 09 detalham algoritmos e máscaras. Consolidação acadêmica pendente. |
-| R15 | Incluir original e intermediários no relatório | E p. 2, §3, item 2 | Parcialmente atendido | Original, ROIs, máscaras, filtros, trajetórias e figura geral a 300 dpi produzidos localmente. Inclusão no relatório acadêmico pendente. |
-| R16 | Comparar formas de onda e resposta audível | E p. 2, §3, item 2 | Parcialmente atendido | Ondas, energia, espectros e erros comparados. Prévias verificadas. Análise independente assistida por IA comunicada pelo usuário e registrada no relatório 09; a escuta humana ainda requer observações efetivamente registradas. |
-| R17 | Entregar os três WAVs | E p. 2, §3, item 3 | Parcialmente atendido | Arquivos gerados e verificados. Entrega ao professor pendente. |
-| R18 | Equipe de até cinco e envio dos nomes até 16/11/2026 | E p. 2, Observação 1 | Não verificável nesta etapa | O registro do envio e a composição final dependem de confirmação da equipe. |
-| R19 | Apresentar no horário da equipe e entregar relatório impresso | E p. 2, Observação 2 | Pendente | Apresentação e impressão são atividades posteriores. |
-| R20 | Enviar PDF e código até a primeira aula de apresentação | E p. 2, Observação 2 | Pendente | Depende do relatório final e da submissão pelo canal definido pelo professor. |
-| R21 | Relatório com introdução, materiais e métodos, resultados, discussão e conclusão | E p. 2, Observação 2 | Pendente | O relatório acadêmico pertence à Etapa 10. |
-| R22 | Todos conhecem o trabalho e comparecem à apresentação | E p. 2, Observação 3 | Pendente | O relatório de desenvolvimento oferece roteiro de defesa. Domínio individual e presença dependem da equipe. |
-| R23 | Prazo de entrega de 30/11/2026 | E p. 1, cabeçalho | Não verificável nesta etapa | A data está na especificação. Cumprimento depende de confirmação da entrega. |
+| R01 | Correlação genérica bidimensional, não normalizada, com máscara arbitrária | E p. 1, §2, Requisito 1 | Implementado e validado | Máscaras quadradas, retangulares, pares, ímpares, negativas e fracionárias conferidas por oráculos manuais em `test_correlation.py`. |
+| R02 | Correlação do zero no domínio espacial | E p. 1, Requisito 1 | Implementado e validado | Quatro laços em `src/correlation.py`, sem inversão. O teste integrado observa nove chamadas por meio dos filtros espaciais com as máscaras esperadas. |
+| R03 | Zero padding e preservação das dimensões | E p. 1, Requisito 1 | Implementado e validado | Forma, âncora, centro, bordas e cantos verificados na suíte e nos anexos. |
+| R04 | Testar a correlação nas imagens anexas | E p. 1, final do Requisito 1 | Validado nos anexos oficiais | Sete máscaras em cada uma das duas imagens nos 14 ensaios executados na Etapa 3. Os hashes dos anexos foram reconferidos na Etapa 9. [Relatório 03](development_reports/03_correlation_tests.md) |
+| R05 | Isolar automaticamente Normal, Still e VSD | E p. 1, Requisito 2, item 1 | Implementado e validado | As três ROIs da execução integrada coincidiram pixel a pixel com as da Etapa 4. `detected_rois.png` e `metadata.json` registram ordem e caixas. |
+| R06 | Eliminar automaticamente a grade | E p. 1, Requisito 2, item 2 | Implementado e validado | Máscaras de grade e rasters limpos iguais aos da Etapa 5. Cruzamentos são preservados nos pontos verificados. |
+| R07 | Remover eixos, escalas, marcas, textos e anotações | E p. 1, Requisito 2, item 2 | Implementado e validado | Camadas em `raster.npz`, `masks_and_filters.png` e limpeza idêntica à Etapa 5. Cada régua temporal RGB é preservada separadamente. |
+| R08 | Aplicar filtros espaciais via correlação própria | E p. 1, Requisito 2, item 3 | Implementado e validado | Gaussiano 3 × 3 e Sobel após suavização para os três painéis. Zero mudança de suporte a 0,5. Respostas assinadas e magnitude coincidem com a Etapa 6. |
+| R09 | Ler o eixo horizontal e mapear a duração | E p. 1, Requisito 2, item 4 | Implementado e validado | 33 rótulos aceitos, 11 por painel. Duração de 0,500 s e resíduo absoluto máximo de 0,6862 ms. |
+| R10 | Mapear pixels para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | Implementado e validado | Três séries float64 de 2.500 amostras a 5.000 Hz. Índices de extensão de borda anotados e trajetórias coincidentes com as da Etapa 7. |
+| R11 | Áudio PCM de 16 bits, mono, 5.000 amostras/s | E p. 1, Requisito 2, item 4 | Implementado e validado | Cabeçalhos RIFF PCM, little-endian, 2.500 frames, 0,500 s e igualdade dos 7.500 códigos relidos. |
+| R12 | Salvar automaticamente os três WAVs com os nomes especificados | E p. 1, Requisito 2, item 5 | Implementado e validado | `main.py` gera três arquivos distintos em `outputs/audio/` a partir do PNG original. |
+| R13 | Entregar código comentado e organizado | E p. 2, §3, item 1 | Código preparado. Submissão pendente. | Arquivos versionados de execução e teste copiados seletivamente para codigo_fonte/. Conteúdo compatível com a Etapa 9 e instruções locais de instalação e posicionamento da Figure1.png. |
+| R14 | Descrever os algoritmos e as máscaras no relatório | E p. 2, §3, item 2 | Documento preliminar produzido | Seção 2 do relatório acadêmico local descreve algoritmos, máscaras, pseudocódigo e decisões. Identificação acadêmica e escuta aguardam confirmação para fechar o PDF. |
+| R15 | Incluir original e intermediários no relatório | E p. 2, §3, item 2 | Documento preliminar produzido | Relatório local inclui imagem oficial, ROIs, grade, eixos, anotações, traçados, respostas dos filtros, réguas e trajetórias. Os materiais restritos permanecem locais. |
+| R16 | Comparar formas de onda e resposta audível | E p. 2, §3, item 2 | Comparação quantitativa validada. Escuta humana pendente. | Relatório compara ondas, energia e espectro no §3.8. O formulário Avaliacao_Auditiva.md está preparado. A análise assistida por IA da Etapa 9 permanece como registro distinto de percepção humana. |
+| R17 | Entregar os três WAVs | E p. 2, §3, item 3 | WAVs preparados e verificados. Entrega pendente. | normal.wav, still.wav e vsd.wav foram relidos e comparados com 7.500 códigos PCM e as referências SHA-256. Há cópias no pacote local. |
+| R18 | Equipe de até cinco e envio dos nomes até 16/11/2026 | E p. 2, Observação 1 | Composição e envio anterior a confirmar | Confirmar os nomes completos, limite de cinco integrantes e o registro da comunicação de equipe prevista até 16/11/2026. |
+| R19 | Apresentar no horário da equipe e entregar relatório impresso | E p. 2, Observação 2 | Apresentação e entrega impressa pendentes | PDF A4 preliminar, guia de defesa e roteiro adaptável preparados. Horário, apresentação, impressão e entrega em sala dependem da equipe. |
+| R20 | Enviar PDF e código até a primeira aula de apresentação | E p. 2, Observação 2 | PDF preliminar e código preparados. Submissão pendente. | Pacote local organizado. Confirmar o canal e o início da primeira aula de apresentações. O envio de PDF e código ainda precisa ocorrer. |
+| R21 | Relatório com introdução, materiais e métodos, resultados, discussão e conclusão | E p. 2, Observação 2 | Cinco seções produzidas no relatório preliminar | Introdução, materiais e métodos, resultados, discussão e conclusão estão no PDF e no DOCX acadêmicos locais. |
+| R22 | Todos conhecem o trabalho e comparecem à apresentação | E p. 2, Observação 3 | Guia preparado. Domínio e presença a confirmar. | Guia separado com 48 perguntas e roteiro de apresentação. O estudo individual e o comparecimento dependem dos integrantes. |
+| R23 | Prazo de entrega de 30/11/2026 | E p. 1, cabeçalho | Prazo oficial registrado. Cumprimento a confirmar. | O enunciado indica 30/11/2026. O cumprimento depende da submissão e de seu registro no canal oficial. |
 
 
 ## Restrições adicionais do projeto e decisões propostas
@@ -64,7 +65,7 @@ Não atribuir os itens desta seção a frases inexistentes na especificação.
 | U02 | Sem deep learning ou modelos de IA para extrair as curvas | U |
 | U03 | Sem recortes manuais na solução final; não fabricar experimentos | U, coerente com automação de E |
 | U04 | Python 3.11, módulos simples, testes e documentação em português | U |
-| U05 | A autorização atual cobre a Etapa 9. O relatório final, PDF, submissão e apresentação permanecem para etapa posterior, sob autorização própria. | U |
+| U05 | A autorização da Etapa 10 cobre a preparação local do relatório, da defesa e do pacote. A submissão, a impressão e a apresentação são ações da equipe. | U |
 | U06 | Versionamento atômico, pushes imediatos, repositório privado, originais ignorados | U; AGENTS.md |
 | U07 | Explicar eixo vertical invertido, lacunas e limites da resolução | U; necessidade matemática do mapeamento |
 | U08 | Produzir relatórios independentes de cada etapa e PDF acadêmico final imprimível | U, complementa R14–R21 |
