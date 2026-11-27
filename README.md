@@ -4,9 +4,9 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Etapa 5 concluída para a Figure1.png. Normal, Still e VSD foram segmentados
-e limpos automaticamente. A suíte passou com 103 testes. R01–R07 atendidos
-no escopo verificado.**
+**Etapa 6 concluída para a Figure1.png. Normal, Still e VSD foram
+segmentados, limpos e filtrados automaticamente. A suíte aprovou 149
+testes. R01–R08 atendidos no escopo verificado.**
 
 O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
 Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
@@ -19,7 +19,8 @@ perfeita da gravação original nem sustenta diagnóstico médico.
    padding, máscaras pares ou ímpares e tamanho de saída preservado.
 2. Separar automaticamente os três gráficos e remover grade, eixos, escalas,
    textos e anotações, preservando as curvas.
-3. Aplicar filtros espaciais com a função própria; estudar Gaussiano e Sobel.
+3. Aplicar Gaussiano e Sobel com a função própria e avaliar os efeitos
+   sobre os traçados.
 4. Converter pixels em amplitude/tempo, interpolar lacunas justificadas e reamostrar.
 5. Exportar normal.wav, still.wav e vsd.wav, mono PCM de 16 bits a 5.000 Hz.
 
@@ -197,9 +198,10 @@ python -c "import src.correlation, src.segmentation, src.preprocessing, src.filt
 python -m pytest -q
 ```
 
-`python main.py` encerra sem saída e sem criar arquivos. A correlação e a
-segmentação são usadas por importação. Compilação e imports verificam o ambiente.
-A suíte com 103 casos roda com `python -m pytest -v` ou `python -m pytest -q`.
+`python main.py` encerra sem saída e sem criar arquivos. Os módulos de
+processamento são usados por importação. Compilação e imports verificam o
+ambiente. A suíte com 149 casos roda com `python -m pytest -v` ou
+`python -m pytest -q`, com os anexos oficiais instalados.
 O `pytest.ini` limita a descoberta a `tests/`. O comando abaixo usa a
 `.venv` do Windows para reproduzir os 14 ensaios em resolução integral.
 
@@ -285,8 +287,11 @@ e processamento automático. Não reproduzir os métodos do artigo fora do escop
 As ROIs preservam as réguas com intervalos visuais de 0,5 s. A calibração
 automática permanece planejada.
 
-A próxima etapa do plano é a filtragem espacial com a correlação do grupo,
-mediante autorização.
+A Etapa 6 preserva a máscara limpa como entrada principal. O Gaussiano
+de 3 × 3 com sigma de 0,55 px e as respostas assinadas de Sobel são
+auxiliares. No VSD denso, a prioridade é a máscara e o Sobel direto
+porque máscaras de 5 × 5 unem trechos próximos. A extração e a
+amostragem das curvas na Etapa 7 aguardam autorização.
 Consultar o
 [plano completo](docs/implementation_plan.md) e o
 [relatório da Etapa 1](docs/development_reports/01_project_setup.md).
