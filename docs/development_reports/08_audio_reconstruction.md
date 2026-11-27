@@ -342,3 +342,24 @@ pressão sonora e fidelidade acústica à gravação original exigiriam
 observações e uma referência que não fazem parte dos dados locais.
 R11 e R12 foram verificados nos três arquivos. R16 tem evidência
 da forma de onda e R17 tem os áudios locais prontos para a entrega.
+
+## 6. Preparação para apresentação
+
+| Pergunta | Resposta |
+|---|---|
+| O que é WAV? | Um contêiner que descreve os dados de áudio. Neste projeto, RIFF organiza os blocos de formato e de amostras. |
+| O que é PCM? | Modulação por código de pulsos. Na variante linear, registra-se cada amplitude quantizada com um código inteiro proporcional ao nível. |
+| Por que usar 16 bits? | É a resolução exigida pelo enunciado. Os códigos assinados sustentam as duas polaridades e o zero. |
+| Quantos níveis cabem em 16 bits? | 2¹⁶ = 65.536. Com sinal em complemento de dois, vão de −32.768 a 32.767. |
+| Por que 5.000 Hz? | É a especificação do professor. Cada frame ocupa 0,2 ms de tempo. |
+| Quantas amostras há por arquivo? | 2.500 amostras ou frames, pois o áudio é mono. |
+| Por que 0,500 s? | As duas âncoras de cada régua distam 0,500 s. Em 5.000 Hz isso corresponde a 2.500 frames, com o último começando em 0,4998 s. |
+| O que distingue amostragem e quantização? | A amostragem seleciona instantes. A quantização aproxima suas amplitudes por níveis discretos. |
+| O que é o erro de quantização? | A amplitude reconvertida menos a amplitude float64, na mesma escala. Sem clipping, o módulo fica até meio passo. |
+| O que é saturação? | Reduzir um código arredondado fora do intervalo para a extremidade representável mais próxima. Nenhum dos 7.500 códigos oficiais precisou disso. |
+| Por que um ganho compartilhado? | Porque mantém a mesma conversão de pixels para códigos em todos os painéis e, antes do arredondamento, preserva as proporções dos dados extraídos. |
+| Como a ordem de bytes é verificada? | Lendo a representação binária. Por exemplo, 258 = 0x0102 é gravado como 02 01 e −1 = 0xFFFF como FF FF. |
+| Como verificar o WAV? | Reabrir, conferir tipo PCM, cabeçalho, tamanho, taxa, canais, largura, frames e comparar cada código relido com os códigos esperados. |
+| Por que o áudio difere da gravação original? | A fonte disponível é uma representação rasterizada de traçados normalizados. O método usa apenas o que a imagem e as estimativas de extração fornecem. |
+| O que o raster perde? | Detalhes temporais entre colunas, amplitudes entre linhas, extremos encobertos, fase fina e informação acústica fora da parte desenhada. A interpolação estima pontos intermediários. |
+| O que a SQNR prova? | Quantifica a diferença introduzida pela conversão de uma série dada em códigos. A fidelidade à aquisição cardíaca exigiria a gravação original. |
