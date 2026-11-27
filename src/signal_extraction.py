@@ -62,6 +62,16 @@ class ExtractedWaveform:
     candidate_max_y: FloatArray
 
 
+@dataclass(frozen=True)
+class ResampledWaveform:
+    """Instantes relativos do raster e malha uniforme com estimativas de borda."""
+
+    pixel_times: FloatArray
+    times: FloatArray
+    values: FloatArray
+    boundary_held: BoolArray
+
+
 def map_pixels_to_amplitude(y: NDArray, baseline_y: float, scale: float = 1.0) -> FloatArray:
     """Inverte o eixo vertical; amplitude relativa é scale × (baseline_y − y)."""
     values = np.asarray(y, dtype=np.float64)
@@ -210,3 +220,55 @@ def resample_signal(
     if t[0] > target[0] or t[-1] < target[-1]:
         raise ValueError("A série observada não cobre a malha [0, duration).")
     return target, np.interp(target, t, v).astype(np.float64)
+
+
+def resample_calibrated_waveform(
+    x_pixels: NDArray,
+    amplitude: NDArray,
+    calibration: TimeCalibration,
+    *,
+    sample_rate: int = 5000,
+    edge_hold_pixels: float = 0.0,
+) -> ResampledWaveform:
+    """Mapeia a trajetória em segundos e registra toda estimativa nas bordas.
+
+    Os NaN externos não são usados como observações. Se autorizado pelo
+    chamador, a última amplitude disponível pode cobrir um trecho curto
+    na borda, por extensão constante e com indicador em cada amostra.
+    """
+    x = np.asarray(x_pixels, dtype=np.float64)
+    values = np.asarray(amplitude, dtype=np.float64)
+    if x.ndim != 1 or values.shape != x.shape:
+        raise ValueError("As coordenadas e amplitudes devem ser vetores alinhados.")
+    if not np.isfinite(x).all() or np.any(np.diff(x) <= 0) or np.isinf(values).any():
+        raise ValueError("As coordenadas devem crescer e as amplitudes não podem conter infinitos.")
+    if not isinstance(sample_rate, int) or sample_rate <= 0:
+        raise ValueError("A taxa de amostragem deve ser um inteiro positivo.")
+    if not np.isfinite(edge_hold_pixels) or edge_hold_pixels < 0:
+        raise ValueError("O limite de extensão na borda deve ser finito e não negativo.")
+
+    available = np.flatnonzero(np.isfinite(values))
+    if available.size < 2:
+        raise ValueError("A trajetória precisa de pelo menos duas amplitudes disponíveis.")
+    first, last = available[[0, -1]]
+    if available.size != last - first + 1:
+        raise ValueError("A trajetória contém lacuna interna não resolvida.")
+
+    scale = calibration.seconds_per_pixel
+    pixel_times = (x - calibration.x0) * scale
+    support_times = pixel_times[first:last + 1]
+    support_values = values[first:last + 1]
+    first_time, last_time = support_times[[0, -1]]
+    target_last = (round(calibration.duration * sample_rate) - 1) / sample_rate
+    if max(first_time, target_last - last_time) > edge_hold_pixels * scale:
+        raise ValueError("A margem sem amplitude excede o limite de extensão na borda.")
+    if first_time > 0:
+        support_times = np.r_[0.0, support_times]
+        support_values = np.r_[support_values[0], support_values]
+    if last_time < target_last:
+        support_times = np.r_[support_times, target_last]
+        support_values = np.r_[support_values, support_values[-1]]
+
+    times, sampled = resample_signal(support_times, support_values, calibration.duration, sample_rate)
+    held = (times < first_time) | (times > last_time)
+    return ResampledWaveform(pixel_times, times, sampled, held)
