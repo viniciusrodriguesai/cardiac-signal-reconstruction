@@ -13,6 +13,9 @@ Veja o [Relatório 05](development_reports/05_graphical_elements_removal.md).
 A Etapa 6 executou V06 nos três painéis oficiais e acrescentou 46 casos.
 A suíte completa aprovou 149 casos nos modos `-v` e `-q`, com zero falhas
 e zero ignorados. Veja o [Relatório 06](development_reports/06_spatial_filtering.md).
+A Etapa 8 confirmou a base de 174 casos e acrescentou 56. A suíte completa
+aprovou os 230 casos nos dois modos. A releitura independente cobriu os
+7.500 códigos PCM dos três WAVs.
 
 ## Política de evidências
 
@@ -228,23 +231,31 @@ em `outputs/intermediate/time_calibration/` e os arquivos NPZ em
 `outputs/waveforms/`. Procedimentos e resultados completos no
 [relatório da Etapa 7](development_reports/07_signal_extraction.md).
 
-## Áudio: planejado para a Etapa 8
+## Áudio: verificações executadas na Etapa 8
 
-| Caso | Verificação futura | Critério |
+| Caso | Verificação executada | Resultado |
 |---|---|---|
-| A01 Nomes | conferir diretório de saída após execução real | normal.wav, still.wav e vsd.wav |
-| A02 Taxa | abrir por wave e ler framerate | 5000 |
-| A03 Quantização | ler sampwidth e payload de limites/silêncio | 2 bytes por amostra, PCM assinado de 16 bits, sem overflow |
-| A04 Canais | ler nchannels | 1 |
-| A05 Compressão | ler comptype e formato | NONE / PCM |
-| A06 Duração | nframes/framerate e calibração de origem | erro ≤1/fs na convenção escolhida; justificar qualquer discrepância |
-| A07 Valores | reabrir amostras exportadas | finitos antes da conversão; payload little-endian; saturação e escala documentadas |
-| A08 Silêncio/extremos | séries zero e amplitudes máximas | zero preservado, sem divisão por zero ou inversão de sinal |
+| A01 Nomes | gerar com `main.py` e conferir os arquivos e os hashes | normal.wav, still.wav e vsd.wav distintos |
+| A02 Taxa | ler framerate do WAV e taxa dos NPZ | 5.000 Hz em todos |
+| A03 Quantização | verificar códigos manuais, empates, limites e bytes | PCM assinado de 16 bits, little-endian, sem overflow |
+| A04 Canais | ler nchannels | 1 em todos |
+| A05 Compressão | verificar formato RIFF, código 1 e comptype | PCM sem compressão (NONE) |
+| A06 Duração | conferir N/fs e malha original sem deslocamento | 2.500 frames e 0,500 s exatos. Última amostra em 0,4998 s |
+| A07 Valores | comparar a releitura com os códigos e um oráculo escalar Python | 7.500 coincidências exatas, zero saturações, erro máximo abaixo de meio passo |
+| A08 Silêncio/extremos | testar zero, polaridade, ganho, constantes e clippings intencionais | silêncio preservado, limites respeitados e contagem de saturação correta |
+| A09 Corrupção | modificar cabeçalho e payload, truncar e acrescentar bytes | todas as alterações de teste rejeitadas |
+| A10 Proveniência | confrontar identificação, tempos, contagens e margens com a calibração | três NPZ preservados, entradas inconsistentes rejeitadas |
 
-Proposta de malha: intervalo [0,T), N=round(T·fs), t[n]=n/fs. Para T=0,5 s,
-N=2500 e duração do contêiner N/fs=0,5 s; a última amostra está em 0,4998 s.
-O intervalo entre primeira e última amostra é (N−1)/fs, não N/fs.
-Esta convenção ainda precisa ser adotada explicitamente na implementação.
+| Execução | Coletados | Aprovados | Reprovados | Ignorados | Tempo |
+|---|---:|---:|---:|---:|---:|
+| `pytest -q` antes de editar | 174 | 174 | 0 | 0 | 52,44 s |
+| `pytest -q tests/test_audio_export.py` | 56 | 56 | 0 | 0 | 10,49 s |
+| `pytest -v` final | 230 | 230 | 0 | 0 | 77,70 s |
+| `pytest -q` final | 230 | 230 | 0 | 0 | 90,57 s |
+
+`compileall -q main.py src tests` e `pip check` passaram no Python 3.11 da
+`.venv`. A forma de onda, as métricas, os hashes e a limitação de escuta
+estão no [relatório da Etapa 8](development_reports/08_audio_reconstruction.md).
 
 ## Integração e entrega: planejado para as Etapas 9 e 10
 
