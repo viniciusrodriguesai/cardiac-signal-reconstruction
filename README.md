@@ -68,7 +68,9 @@ cardiac-signal-reconstruction/
 │   │   ├── 01_project_setup.md
 │   │   ├── 02_correlation.md
 │   │   ├── 03_correlation_tests.md
-│   │   └── 04_segmentation.md
+│   │   ├── 04_segmentation.md
+│   │   ├── 05_graphical_elements_removal.md
+│   │   └── 06_spatial_filtering.md
 │   ├── requirements.md
 │   ├── implementation_plan.md
 │   └── validation_plan.md
@@ -87,7 +89,9 @@ cardiac-signal-reconstruction/
 │   ├── test_segmentation.py
 │   ├── segmentation_experiments.py
 │   ├── test_preprocessing.py
-│   └── preprocessing_experiments.py
+│   ├── preprocessing_experiments.py
+│   ├── test_filtering.py
+│   └── filtering_experiments.py
 ├── outputs/
 │   ├── intermediate/
 │   ├── waveforms/
@@ -247,6 +251,29 @@ verde indica preservado, vermelho indica removido e laranja sinaliza incerteza.
 A série temporal será tratada na Etapa 7. O teste sintético de contato preserva
 texto e curva se formam um componente ambíguo.
 Veja o [relatório da Etapa 5](docs/development_reports/05_graphical_elements_removal.md).
+
+### Reproduzir a filtragem espacial
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.filtering_experiments
+.\.venv\Scripts\python.exe -m pytest -q tests/test_filtering.py
+```
+
+O executor verifica o SHA-256 da Figure1.png, segmenta e limpa os três
+painéis e aplica filtros à máscara de cada ROI. A Gaussiana usa máscaras
+3 × 3 e 5 × 5, com sigma de 0,55 a 1,10 px. Sobel é aplicado diretamente
+à máscara original e a cada imagem suavizada. Os dois filtros chamam
+`src.correlation.correlate2d` e retornam imagens de mesma forma em `float64`.
+
+Os resultados ficam em `outputs/intermediate/filtering/`, com subpastas
+`normal/`, `still/` e `vsd/`. A máscara booleana, o RGB limpo e a régua
+permanecem disponíveis. Os arquivos `response.npz` guardam os dados brutos
+e os PNGs mostram as respostas em escalas fixas. O JSON da pasta registra
+as caixas, os pesos, os tempos, os intervalos de resposta e as comparações
+diagnósticas. O experimento faz quatro chamadas por operação e por painel,
+incluindo aquecimento, e pode levar alguns minutos.
+Consulte os parâmetros, as medidas e as recomendações para a próxima etapa
+no [relatório da Etapa 6](docs/development_reports/06_spatial_filtering.md).
 
 ## Estado, limites e próximos passos
 
