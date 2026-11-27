@@ -7,7 +7,8 @@ import numpy as np
 import pytest
 
 from src.audio_export import (
-    compute_shared_gain, export_wav, quantize_pcm16, validate_audio_signal, validate_wav,
+    compute_quantization_metrics, compute_shared_gain, export_wav, quantize_pcm16,
+    validate_audio_signal, validate_wav,
 )
 
 
@@ -165,3 +166,23 @@ def test_wav_export_rejects_invalid_codes_before_touching_target(tmp_path, codes
     with pytest.raises(ValueError, match="2.500"):
         export_wav(path, codes)
     assert path.read_bytes() == b"conteudo anterior"
+
+
+def test_quantization_metrics_match_manual_errors_and_power():
+    metrics = compute_quantization_metrics(np.array([-2, 0, 2, 4]), np.array([-1, 0, 2, 3]))
+    assert metrics["mae"] == 0.5 and metrics["mse"] == 0.5
+    assert metrics["rmse"] == pytest.approx(0.7071067811865476)
+    assert metrics["max_abs_error"] == 1
+    assert metrics["sqnr_db"] == pytest.approx(10.79181246047625)
+    assert metrics["before"] == pytest.approx(
+        {"min": -2, "max": 4, "mean": 1, "std": 2.2360679775, "rms": 2.4494897428}
+    )
+    assert metrics["after"] == pytest.approx(
+        {"min": -1, "max": 3, "mean": 1, "std": 1.5811388301, "rms": 1.8708286934}
+    )
+
+
+@pytest.mark.parametrize("values", [np.zeros(4), np.ones(4)])
+def test_sqnr_is_absent_when_exact_conversion_has_no_error(values):
+    metrics = compute_quantization_metrics(values, values.copy())
+    assert metrics["rmse"] == 0 and metrics["sqnr_db"] is None
