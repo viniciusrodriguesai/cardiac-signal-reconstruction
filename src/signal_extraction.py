@@ -65,8 +65,8 @@ class ExtractedWaveform:
 def map_pixels_to_amplitude(y: NDArray, baseline_y: float, scale: float = 1.0) -> FloatArray:
     """Inverte o eixo vertical; amplitude relativa é scale × (baseline_y − y)."""
     values = np.asarray(y, dtype=np.float64)
-    if values.ndim != 1 or not np.isfinite(values).all():
-        raise ValueError("y deve ser um vetor finito.")
+    if values.ndim != 1 or np.isinf(values).any():
+        raise ValueError("y deve ser um vetor sem infinitos; NaN representa ausência.")
     if not np.isfinite(baseline_y) or not np.isfinite(scale) or scale <= 0:
         raise ValueError("A linha de base e a escala devem ser finitas; escala positiva.")
     return scale * (baseline_y - values)

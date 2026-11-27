@@ -2,7 +2,9 @@
 
 import numpy as np
 import pytest
+from PIL import Image
 
+from src.preprocessing import preprocess_graph
 from src.signal_extraction import (
     TimeCalibration,
     extract_waveform,
@@ -10,6 +12,7 @@ from src.signal_extraction import (
     map_pixels_to_amplitude,
     resample_signal,
 )
+from src.segmentation import segment_graphs
 
 
 def test_calibration_maps_global_pixels_using_two_arbitrary_markers():
@@ -97,4 +100,26 @@ def test_rejects_uncovered_nonmonotonic_and_nonfinite_series():
         resample_signal([0, 0.2, 0.1], [1, 2, 3], 0.2)
     with pytest.raises(ValueError):
         resample_signal([0, 0.5], [1, np.nan], 0.5)
+
+
+def test_extracts_trace_from_each_official_panel_when_local_material_exists():
+    from pathlib import Path
+
+    path = Path("data/raw/Figure1.png")
+    if not path.exists():
+        pytest.skip("Figure1.png oficial não está disponível neste clone.")
+    image = np.asarray(Image.open(path).convert("RGB"))
+    panels = segment_graphs(image)
+    assert tuple(panel.signal for panel in panels) == ("normal", "still", "vsd")
+    for panel in panels:
+        clean = preprocess_graph(panel)
+        x0, y0, x1, y1 = clean.plot_bbox
+        mask = clean.trace_mask[y0:y1, x0:x1]
+        counts = mask.sum(axis=0)
+        assert np.count_nonzero(counts) > 0.95 * mask.shape[1]
+        baseline = int(np.argmax(mask.sum(axis=1)))
+        extracted = extract_waveform(mask, baseline_y=baseline)
+        assert extracted.observed.sum() > 0.95 * mask.shape[1]
+        np.testing.assert_array_equal(extracted.ambiguous, extracted.candidate_count > 1)
+        assert extracted.candidate_count.max() >= 2
 
