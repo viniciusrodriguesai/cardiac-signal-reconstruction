@@ -3,7 +3,9 @@
 from numbers import Integral, Real
 
 import numpy as np
-from numpy.typing import NDArray
+from numpy.typing import ArrayLike, NDArray
+
+from src.correlation import correlate2d
 
 
 def gaussian_kernel(
@@ -43,3 +45,15 @@ def gaussian_kernel(
         distance_squared = (y[:, None] / scale) ** 2 + (x[None, :] / scale) ** 2
         weights = np.exp(-0.5 * distance_squared)
     return weights / weights.sum()
+
+
+def gaussian_filter(
+    image: ArrayLike, size: int | tuple[int, int], sigma: float
+) -> NDArray[np.float64]:
+    """Suaviza uma imagem 2D com a correlação espacial do grupo.
+
+    A saída tem a mesma forma da entrada e é float64. A extensão por zeros
+    reduz o valor nas margens de regiões constantes não nulas, pois os pesos
+    que alcançam o exterior continuam na máscara e multiplicam zero.
+    """
+    return correlate2d(image, gaussian_kernel(size, sigma))
