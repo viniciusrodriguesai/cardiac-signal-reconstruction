@@ -28,8 +28,14 @@ R05 foi atendido na Figure1.png oficial, com três regiões detectadas e
 verificadas no [relatório da Etapa 4](development_reports/04_segmentation.md).
 A Etapa 5 verificou R06–R07 nos três painéis e com camadas sintéticas
 independentes. A Etapa 6 verificou R08 com Gaussiano e Sobel nos três
-painéis oficiais e na suíte de 149 testes. R09–R12 permanecem pendentes.
-As réguas RGB e as caixas detectadas foram preservadas para R09.
+painéis oficiais e na suíte inicial de 149 testes. R09 permanece pendente:
+as réguas RGB e os limites detectados foram preservados, mas os valores
+impressos ainda não são lidos automaticamente. R10 está parcialmente
+atendido: há extração espacial por coluna, mapeamento vertical em unidades
+relativas de pixel, interpolação limitada e reamostragem genérica testada.
+Sem calibração temporal dos três painéis, não há séries oficiais convertidas
+em tempo nem resultados reamostrados. R11–R12 permanecem pendentes e são
+escopo da Etapa 8.
 Consulte os relatórios das [Etapas 5](development_reports/05_graphical_elements_removal.md)
 e [6](development_reports/06_spatial_filtering.md).
 O código comentado e os relatórios das funções contribuem para R13 e R14.
@@ -45,8 +51,8 @@ A comprovação desses dois requisitos para a entrega completa depende do pipeli
 | R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | Atendido para a Figure1.png. Grade ausente no quadro limpo, com cruzamentos preservados nos pontos verificados e com oráculo exato no sintético. |
 | R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | Atendido para a Figure1.png. As anotações, os eixos e as escalas foram removidos do produto limpo. O ensaio sintético de texto unido à curva mostrou resíduo sinalizado. |
 | R08 | Reduzir ruído/detectar bordas ou estrutura usando a correlação do grupo e máscaras apropriadas | E p. 1, Requisito 2, item 3 | Atendido na Figure1.png. Quatro Gaussianas, Sobel direto e Sobel após suavização executados em cada painel via `correlate2d`. As máscaras originais foram preservadas e os efeitos documentados. |
-| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | Pendente. As réguas originais, as origens e as caixas de plotagem locais e globais estão disponíveis para a futura calibração. |
-| R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | coordenadas, sinal e escala de tempo auditáveis |
+| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | Pendente. Projeções geométricas da régua foram exportadas para inspeção, mas nenhum valor decimal foi aceito como leitura automática. Os tempos de referência não são contingência. |
+| R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | Parcial. Extração espacial, interpolação limitada e reamostragem uniforme a 5.000 Hz implementadas e testadas sinteticamente; sem R09, não há séries temporais oficiais nem resultados reamostrados. |
 | R11 | Áudio a 5.000 amostras/s, PCM de 16 bits, mono | E p. 1, Requisito 2, item 4 | cabeçalhos WAV lidos independentemente |
 | R12 | Salvar automaticamente normal.wav, still.wav e vsd.wav | E p. 1, Requisito 2, item 5 | arquivos gerados pelo código |
 | R13 | Entregar scripts comentados e organizados | E p. 2, §3, item 1 | código da correlação comentado. Scripts completos a entregar |
