@@ -192,3 +192,34 @@ def test_filters_preserve_inputs_and_repeat_exactly():
         np.testing.assert_array_equal(values, getattr(repeated, name))
         assert values.shape == image.shape and not np.shares_memory(values, image)
     np.testing.assert_array_equal(image, original)
+
+
+def test_light_smoothing_keeps_a_known_thin_waveform_and_attenuates_a_speck():
+    trace = np.zeros((14, 24), dtype=bool)
+    trace[6, 2:8] = True
+    trace[3:7, 8] = True
+    trace[4:10, 9] = True
+    trace[6:9, 10] = True
+    trace[6, 11:22] = True
+    noisy = trace.copy()
+    noisy[11, 16] = True
+    output = gaussian_filter(noisy, 3, 0.55)
+
+    np.testing.assert_array_equal(output >= 0.5, noisy)
+    assert 0.5 < output[11, 16] < output[6, 16] < 1
+    assert output[3, 8] >= 0.5 and output[9, 9] >= 0.5
+    gradient = sobel_filter(trace)
+    # Um trecho reto produz duas bordas assinadas e gradiente zero no centro.
+    np.testing.assert_array_equal(gradient.gy[5:8, 16], [4, 0, -4])
+    np.testing.assert_array_equal(gradient.magnitude[5:8, 16], [4, 0, 4])
+
+
+def test_broader_smoothing_can_bridge_a_known_gap_between_thin_bands():
+    bands = np.zeros((9, 13), dtype=bool)
+    bands[2:4, 2:11] = True
+    bands[5:7, 2:11] = True
+    low = gaussian_filter(bands, 3, 0.55)
+    high = gaussian_filter(bands, 5, 1.1)
+    np.testing.assert_array_equal(low >= 0.5, bands)
+    assert (high[4, 4:9] >= 0.5).all()
+    assert (high[3:6, 4:9] >= 0.5).all()
