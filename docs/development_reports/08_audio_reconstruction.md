@@ -363,3 +363,69 @@ da forma de onda e R17 tem os áudios locais prontos para a entrega.
 | Por que o áudio difere da gravação original? | A fonte disponível é uma representação rasterizada de traçados normalizados. O método usa apenas o que a imagem e as estimativas de extração fornecem. |
 | O que o raster perde? | Detalhes temporais entre colunas, amplitudes entre linhas, extremos encobertos, fase fina e informação acústica fora da parte desenhada. A interpolação estima pontos intermediários. |
 | O que a SQNR prova? | Quantifica a diferença introduzida pela conversão de uma série dada em códigos. A fidelidade à aquisição cardíaca exigiria a gravação original. |
+
+## 7. Histórico do Git e encerramento
+
+A Etapa 8 partiu de main em `86907989f82d7e651bae9a2fd4e5a290dade1b77`.
+Antes das alterações, `git status`, `git remote -v`, `git branch -vv`,
+`git log` e `git ls-remote --heads origin` confirmaram a árvore limpa,
+o upstream origin/main e o mesmo HEAD local e remoto.
+`gh repo view --json nameWithOwner,visibility` confirmou o repositório
+`viniciusrodriguesai/cardiac-signal-reconstruction` com visibilidade
+`PRIVATE`. O mesmo foi verificado antes deste último commit.
+
+Em cada alteração independente, executaram-se a verificação pertinente
+e os comandos abaixo, com caminho específico, mensagem em inglês e
+push normal para o upstream. Arquivos novos foram lidos integralmente.
+
+```text
+git status --short
+git diff
+git add -- <arquivo específico>
+git diff --cached
+git diff --cached --check
+git commit -m "<mensagem Conventional Commit>"
+git push
+git status
+```
+
+Os 22 commits anteriores a este registro foram enviados com sucesso,
+um push por commit. O remoto já apontava para `cf11ac3` após o 22º.
+O hash do commit que grava este histórico e o resultado do último push
+serão informados no encerramento, conforme o AGENTS.md.
+
+| Commit | Mensagem | Arquivo | Alteração ou verificação | Push |
+|---|---|---|---|---|
++| `bf152815bd3d3ce9c09cc992a855d7d3c33e3f2e` | `feat: validate calibrated audio input` | `src/audio_export.py` | Validação do contrato do vetor calibrado | Confirmado |
+| `d8f77060e3d1d85c99065823ac3cebc3ab660865` | `feat: compute a shared PCM amplitude gain` | `src/audio_export.py` | Ganho pelo pico global e convenção para silêncio | Confirmado |
+| `8fcd577b2f3519df3a8246d675ca668c622f0b6c` | `feat: quantize signed PCM16 without overflow` | `src/audio_export.py` | PCM assinado com empate par e proteção de overflow | Confirmado |
+| `45723397084328f012df0ad65da2fb4284ce5ff8` | `feat: write mono PCM16 WAV files` | `src/audio_export.py` | Escrita mono com wave e publicação após fechamento | Confirmado |
+| `ad14b9fcfd7e78883b70d478b439124ef908a1c5` | `feat: validate WAV headers and decoded samples` | `src/audio_export.py` | Releitura de cabeçalho e comparação amostra a amostra | Confirmado |
+| `5346e852e68e29db6ed9517e07fbddab579983b1` | `feat: measure quantization error in relative units` | `src/audio_export.py` | Métricas na unidade relativa, com oráculo manual | Confirmado |
+| `a8a9fcea96156c05e1237908636e6d38169f21c2` | `feat: verify Stage 7 time grids during audio loading` | `src/audio_export.py` | Carga dos três NPZ com confronto da malha temporal | Confirmado |
+| `d1ffbd19d7b5fae436bcd389dd78165246515551` | `feat: export the three calibrated cardiac WAV files` | `src/audio_export.py` | Exportação dos três WAVs e dados numéricos locais | Confirmado |
+| `925811ec27210dc36ce58c9a86e6ceabb106f804` | `feat: plot waveforms and quantization diagnostics` | `src/audio_export.py` | Comparativo de ondas, erro e distribuição verificado | Confirmado |
+| `d8fec3b4e6999250eee09c4199007005058a9aa1` | `feat: run cardiac audio export from the project entry point` | `main.py` | Ponto de entrada executado com as três séries locais | Confirmado |
+| `1907e12ad2990f549911abbbd4900bc22d80003a` | `test: verify signed quantization and shared gain` | `tests/test_audio_export.py` | Oráculos de quantização e escala, 29 casos | Confirmado |
+| `d32eaa5aecfb6a31b6e8e538d00b539cac605f6c` | `test: verify WAV round trip and reject corrupted files` | `tests/test_audio_export.py` | Cabeçalho, corrupção e payload, 46 casos acumulados | Confirmado |
+| `7c58da3e054b017c2bb0969d6e6007e9c7ade5b0` | `test: verify quantization error statistics by hand` | `tests/test_audio_export.py` | Métricas e potências, 49 casos acumulados | Confirmado |
+| `b3df316067e86b108f59111eb93bd21ab968a1c5` | `test: reject audio inputs with inconsistent time metadata` | `tests/test_audio_export.py` | NPZ e inconsistências temporais, 55 casos acumulados | Confirmado |
+| `1c2a73aa26c36e5f086419952f01db63fa600abd` | `test: verify the three official cardiac WAV files` | `tests/test_audio_export.py` | Comparação escalar dos três WAVs, 56 casos acumulados | Confirmado |
+| `25838ffde1601e2a41f49dc6982f4b3fe51c212a` | `docs: explain how to generate and play the cardiac WAV files` | `README.md` | Comandos de geração, caminhos e reprodução no Windows | Confirmado |
+| `59f4aea7cefac6fbe11a50f63ebb1fe60d4e821c` | `docs: record verified audio export requirements` | `docs/requirements.md` | Rastreabilidade oficial, R11–R12 verificados | Confirmado |
+| `c51c0ac7eb361d6db19154855b1b71d0abe96ebc` | `docs: mark the audio reconstruction stage complete` | `docs/implementation_plan.md` | Entregáveis de áudio e estado da etapa | Confirmado |
+| `1700b81aeb333fb6e14e9f7e4adf1407b1aa5a2d` | `docs: record audio acceptance and regression test results` | `docs/validation_plan.md` | Resultados de aceitação e regressões | Confirmado |
+| `2a8ca16357c3e72206865f0a1c73fdac8a08a904` | `docs: explain the cardiac PCM reconstruction methodology` | `docs/development_reports/08_audio_reconstruction.md` | Fundamentos, critérios e procedimento do relatório | Confirmado |
+| `155a1d08a5fe84ffaf840c9d92afb818faedd255` | `docs: record measured cardiac audio reconstruction results` | `docs/development_reports/08_audio_reconstruction.md` | Medições, execução e limitações documentadas | Confirmado |
+| `cf11ac357d101e3f3c8b2ae5b0b3a6f41bea7465` | `docs: add PCM and WAV presentation questions` | `docs/development_reports/08_audio_reconstruction.md` | Perguntas e respostas para defesa | Confirmado |
+
+`git check-ignore -v` confirmou que os originais, os três WAVs,
+os arquivos NPZ de evidência, o gráfico e os metadados correspondem a
+regras existentes do `.gitignore`. `git ls-files outputs docs/references data`
+retornou apenas os marcadores `.gitkeep` nessas pastas.
+
+A Etapa 8 entrega os três WAVs e as evidências de integridade,
+desempenho e erro de quantização. Para a Etapa 9 ficam a reexecução
+integrada desde a imagem, a avaliação de fidelidade do traçado e a
+comparação auditiva com escuta efetiva. A consolidação acadêmica e
+a entrega ao professor permanecem nas etapas posteriores.
