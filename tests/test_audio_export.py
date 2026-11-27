@@ -110,6 +110,13 @@ def test_audio_signal_rejects_wrong_length_duration_and_dtype():
     assert validate_audio_signal(np.zeros(2500), 5000, 0.5).shape == (2500,)
 
 
+def test_duration_tolerates_float_roundoff_but_rejects_one_frame_error():
+    samples = np.zeros(2500)
+    assert validate_audio_signal(samples, 5000, np.nextafter(0.5, 1)) is samples
+    with pytest.raises(ValueError, match="duração calibrada"):
+        validate_audio_signal(samples, 5000, 0.5 + 1 / 5000)
+
+
 def test_wav_header_mono_pcm16_little_endian_and_exact_round_trip(tmp_path):
     codes = np.zeros(2500, dtype=">i2")
     codes[:6] = [-32768, -256, -1, 0, 258, 32767]
