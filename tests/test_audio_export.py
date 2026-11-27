@@ -1,9 +1,14 @@
 """Verifica a exportação de áudio com oráculos manuais e séries locais."""
 
+import struct
+import wave
+
 import numpy as np
 import pytest
 
-from src.audio_export import compute_shared_gain, quantize_pcm16, validate_audio_signal
+from src.audio_export import (
+    compute_shared_gain, export_wav, quantize_pcm16, validate_audio_signal, validate_wav,
+)
 
 
 @pytest.mark.parametrize("values,gain,expected", [
@@ -101,3 +106,62 @@ def test_audio_signal_rejects_wrong_length_duration_and_dtype():
     with pytest.raises(TypeError, match="float64"):
         validate_audio_signal(np.zeros(2500, np.float32), 5000, 0.5)
     assert validate_audio_signal(np.zeros(2500), 5000, 0.5).shape == (2500,)
+
+
+def test_wav_header_mono_pcm16_little_endian_and_exact_round_trip(tmp_path):
+    codes = np.zeros(2500, dtype=">i2")
+    codes[:6] = [-32768, -256, -1, 0, 258, 32767]
+    first, second = tmp_path / "first.wav", tmp_path / "second.wav"
+    export_wav(first, codes)
+    export_wav(second, codes)
+    actual = first.read_bytes()
+    assert actual == second.read_bytes()
+    assert len(actual) == 5044
+    assert actual[:4] == b"RIFF" and actual[8:16] == b"WAVEfmt "
+    assert struct.unpack_from("<I", actual, 4) == (5036,)
+    assert struct.unpack_from("<IHHIIHH", actual, 16) == (16, 1, 1, 5000, 10000, 2, 16)
+    assert actual[36:44] == b"data\x88\x13\x00\x00"
+    assert actual[44:56] == bytes.fromhex("00 80 00 ff ff ff 00 00 02 01 ff 7f")
+    assert actual[56:] == bytes(4988)
+    decoded, header = validate_wav(first, codes)
+    np.testing.assert_array_equal(decoded, codes)
+    assert (header["frame_count"], header["duration_seconds"], header["compression"]) == (2500, 0.5, "NONE")
+    with wave.open(str(first), "rb") as reader:
+        assert reader.getparams()[:5] == (1, 2, 5000, 2500, "NONE")
+        assert len(reader.readframes(2501)) == 5000
+    assert codes.dtype == np.dtype(">i2")
+
+
+@pytest.mark.parametrize("offset", [0, 4, 20, 22, 24, 28, 32, 34, 40, 44])
+def test_wav_validation_rejects_header_or_payload_corruption(tmp_path, offset):
+    path = tmp_path / "audio.wav"
+    codes = np.zeros(2500, dtype=np.int16)
+    export_wav(path, codes)
+    raw = bytearray(path.read_bytes())
+    raw[offset] ^= 1
+    path.write_bytes(raw)
+    with pytest.raises(ValueError, match="cabeçalho|amostras"):
+        validate_wav(path, codes)
+
+
+@pytest.mark.parametrize("change", [-1, 1])
+def test_wav_validation_rejects_wrong_file_length(tmp_path, change):
+    path = tmp_path / "audio.wav"
+    codes = np.zeros(2500, dtype=np.int16)
+    export_wav(path, codes)
+    raw = path.read_bytes()
+    path.write_bytes(raw[:-1] if change < 0 else raw + b"\x00")
+    with pytest.raises(ValueError, match="tamanho"):
+        validate_wav(path, codes)
+
+
+@pytest.mark.parametrize("codes", [
+    np.zeros(2500, dtype=np.uint16), np.zeros((2500, 1), dtype=np.int16),
+    np.zeros(2499, dtype=np.int16), np.zeros(2500, dtype=np.int32),
+])
+def test_wav_export_rejects_invalid_codes_before_touching_target(tmp_path, codes):
+    path = tmp_path / "audio.wav"
+    path.write_bytes(b"conteudo anterior")
+    with pytest.raises(ValueError, match="2.500"):
+        export_wav(path, codes)
+    assert path.read_bytes() == b"conteudo anterior"
