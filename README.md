@@ -77,7 +77,7 @@ A análise acrescenta `audio_metrics.json`, `audio_metrics.csv` e `energy_compar
 .\.venv\Scripts\python.exe -m compileall -q src tests main.py
 ```
 
-A suíte contém 242 casos. Quando falta um anexo privado, os casos que dependem dele aparecem como ignorados. Os testes usam diretórios temporários e deixam os WAVs de `outputs/audio/` disponíveis.
+A suíte contém 242 casos. No ambiente principal, todos passaram. No clone limpo com os anexos, 241 passaram e o ensaio histórico de exportação foi ignorado por exigir os NPZ e metadados da Etapa 7. Os novos testes integrados geram suas próprias séries desde a imagem e usam diretórios temporários.
 
 Duas execuções limpas produziram os mesmos três WAVs, byte a byte. As séries e os 7.500 códigos PCM coincidiram com a referência da Etapa 8, com zero saturação. Os requisitos técnicos R01–R12 foram verificados para a figura oficial. O estado individual de cada requisito está na [matriz](docs/requirements.md).
 
