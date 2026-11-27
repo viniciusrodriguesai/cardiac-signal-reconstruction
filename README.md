@@ -4,9 +4,11 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Etapa 6 concluída para a Figure1.png. Normal, Still e VSD foram
-segmentados, limpos e filtrados automaticamente. A suíte aprovou 149
-testes. R01–R08 atendidos no escopo verificado.**
+**Etapas 1–6 concluídas; Etapa 7 em andamento.** Extração espacial inicial
+dos três traçados e reamostragem genérica foram implementadas e exercitadas.
+A leitura automática dos tempos impressos ainda está pendente; não há séries
+temporais oficiais calibradas nem saídas a 5.000 Hz. R09 pendente e R10 parcial.
+R01–R08 seguem atendidos no escopo verificado.
 
 O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
 Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
@@ -284,14 +286,15 @@ A Etapa 2 entrega o operador de correlação. O pipeline e os áudios são
 entregas das etapas seguintes.
 O artigo usou aquisição a 8.000 Hz e seleção manual; o trabalho exige 5.000 Hz
 e processamento automático. Não reproduzir os métodos do artigo fora do escopo.
-As ROIs preservam as réguas com intervalos visuais de 0,5 s. A calibração
-automática permanece planejada.
+As ROIs preservam as réguas. A leitura automática da escala temporal ainda
+está pendente. A implementação parcial da Etapa 7 extrai trajetórias espaciais
+e registra ambiguidades, sem usar tempos de referência como contingência.
 
 A Etapa 6 preserva a máscara limpa como entrada principal. O Gaussiano
 de 3 × 3 com sigma de 0,55 px e as respostas assinadas de Sobel são
 auxiliares. No VSD denso, a prioridade é a máscara e o Sobel direto
-porque máscaras de 5 × 5 unem trechos próximos. A extração e a
-amostragem das curvas na Etapa 7 aguardam autorização.
+porque máscaras de 5 × 5 unem trechos próximos. O código e os intermediários
+da Etapa 7 documentam o estado parcial e as saídas espaciais sem calibração.
 Consultar o
 [plano completo](docs/implementation_plan.md) e o
 [relatório da Etapa 1](docs/development_reports/01_project_setup.md).
