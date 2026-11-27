@@ -180,6 +180,20 @@ A energia temporal é a soma de (q[n]^2) em cada bloco de 250 frames (50 ms). No
 
 Na análise espectral, a média foi removida antes da janela Hann simétrica. A RFFT sem zeros adicionais tem bins separados por 2 Hz. A potência é (|X[k]|^2) com fator dois nos bins internos e fator um em DC e Nyquist. Centroide e frações usam a energia espectral unilateral normalizada. O limite em 250 Hz é estrito. O VSD tem centroide e fração de energia acima de 250 Hz maiores nesta reconstrução. A largura de banda original depende da gravação, da representação rasterizada e da interpolação. As métricas em códigos PCM e pixels não estimam volume acústico ou diagnóstico.
 
+### 7.1. Análise independente assistida por IA comunicada pelo usuário
+
+O usuário informou que submeteu os três WAVs produzidos na Etapa 9 a uma análise independente pelo ChatGPT, com reprodução dos trechos repetidos e análise temporal e espectral. Os resultados abaixo são o relato dessa análise assistida por IA, não uma avaliação auditiva humana nem uma nova escuta realizada para este relatório. Não foram fornecidos os parâmetros completos do cálculo espectral independente.
+
+| Sinal | Caracterização informada da reprodução e da análise temporal | RMS PCM informado | Energia >250 Hz informada |
+|---|---|---:|---:|
+| Normal | Dois eventos sonoros principais bem definidos, com menor atividade entre eles. | 3.959,47 | 1,90% |
+| Still | Dois eventos principais, com vibrações adicionais entre eles e segundo evento mais prolongado. | 3.590,67 | 1,38% |
+| VSD | Atividade mais irregular, vibrante e contínua. | 4.814,58 | 6,36% |
+
+Nessa comparação, o VSD apresentou o maior RMS e a maior fração de energia acima de 250 Hz. A análise independente informou 5.044 bytes, 2.500 amostras, 5.000 Hz, PCM de 16 bits, mono e duração de 0,500 s para cada WAV. Nesta atualização, a releitura local com `wave` da biblioteca padrão confirmou esses parâmetros e os RMS, calculados diretamente dos códigos PCM: 3.959,468, 3.590,665 e 4.814,580, respectivamente. A tabela da análise integrada acima registra 1,389% para Still; o relato independente informa 1,38%. Sem detalhes de cálculo ou arredondamento dessa análise externa, a diferença de 0,009 ponto percentual não deve ser atribuída a uma causa específica.
+
+A gravação cardíaca original não está disponível para comparação. As diferenças descrevem os WAVs reconstruídos a partir da imagem e não constituem conclusões clínicas. A exigência de comparação da resposta audível ainda depende de escuta humana efetivamente registrada.
+
 ## 8. Escuta humana
 
 As prévias individuais têm 2,000 s. Cada uma contém três cópias dos frames oficiais intercaladas por 250 ms de silêncio. `comparison_preview.wav` dura 7,500 s e combina Normal, Still e VSD nessa ordem, com 750 ms entre grupos. A releitura confirmou igualdade dos trechos, silêncio nos intervalos e PCM mono de 16 bits a 5.000 Hz. As três gravações oficiais mantêm 0,500 s.
