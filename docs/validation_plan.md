@@ -268,7 +268,7 @@ estão no [relatório da Etapa 8](development_reports/08_audio_reconstruction.md
 | V14. Validar falhas e preservação dos resultados | Entradas ausentes, corrompidas ou incompatíveis, régua ilegível, segmentação insuficiente e falha simulada de publicação. |
 | V15. Verificar instalação e dependência do OCR | Clone Windows com venv nova e instalação de requirements.txt. Comparação de Arial, Liberation Sans e fonte padrão do Pillow. |
 
-A comparação visual é executada. A escuta humana requer registro de uma pessoa.
+A comparação visual foi executada. Uma análise independente assistida por IA, comunicada pelo usuário e registrada no relatório 09, descreveu os trechos repetidos e informou RMS e frações de energia acima de 250 Hz para os três WAVs. Ela não substitui a escuta humana, que requer registro de uma pessoa.
 O relatório de desenvolvimento reúne resultados, comandos e limitações.
 [Relatório 09](development_reports/09_integrated_validation.md)
 
