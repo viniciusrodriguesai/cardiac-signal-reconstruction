@@ -1,6 +1,6 @@
 # Requisitos e rastreabilidade
 
-Levantamento inicial em 25/11/2026, atualizado em 26/11/2026 após a Etapa 6.
+Levantamento inicial em 25/11/2026, atualizado em 27/11/2026 após a Etapa 7.
 A fonte de verdade é a especificação de duas páginas, lida integralmente e
 conferida visualmente.
 As páginas abaixo são as páginas físicas do PDF, contadas a partir de 1.
@@ -28,14 +28,11 @@ R05 foi atendido na Figure1.png oficial, com três regiões detectadas e
 verificadas no [relatório da Etapa 4](development_reports/04_segmentation.md).
 A Etapa 5 verificou R06–R07 nos três painéis e com camadas sintéticas
 independentes. A Etapa 6 verificou R08 com Gaussiano e Sobel nos três
-painéis oficiais e na suíte inicial de 149 testes. R09 permanece pendente:
-as réguas RGB e os limites detectados foram preservados, mas os valores
-impressos ainda não são lidos automaticamente. R10 está parcialmente
-atendido: há extração espacial por coluna, mapeamento vertical em unidades
-relativas de pixel, interpolação limitada e reamostragem genérica testada.
-Sem calibração temporal dos três painéis, não há séries oficiais convertidas
-em tempo nem resultados reamostrados. R11–R12 permanecem pendentes e são
-escopo da Etapa 8.
+painéis oficiais e na suíte inicial de 149 testes. A Etapa 7 confirmou R09 e R10
+nos três painéis oficiais. O reconhecimento clássico e a grade sustentaram 11
+leituras por painel, duração de 0,500 s e 2.500 amostras float64 a 5.000 Hz.
+O [relatório da Etapa 7](development_reports/07_signal_extraction.md) descreve
+as ambiguidades, os resíduos e as estimativas de borda. R11–R12 pertencem à Etapa 8.
 Consulte os relatórios das [Etapas 5](development_reports/05_graphical_elements_removal.md)
 e [6](development_reports/06_spatial_filtering.md).
 O código comentado e os relatórios das funções contribuem para R13 e R14.
@@ -51,8 +48,8 @@ A comprovação desses dois requisitos para a entrega completa depende do pipeli
 | R06 | Eliminar automaticamente grade de fundo | E p. 1, Requisito 2, item 2 | Atendido para a Figure1.png. Grade ausente no quadro limpo, com cruzamentos preservados nos pontos verificados e com oráculo exato no sintético. |
 | R07 | Remover eixos, marcas, textos, anotações e rótulos | E p. 1, Requisito 2, item 2 | Atendido para a Figure1.png. As anotações, os eixos e as escalas foram removidos do produto limpo. O ensaio sintético de texto unido à curva mostrou resíduo sinalizado. |
 | R08 | Reduzir ruído/detectar bordas ou estrutura usando a correlação do grupo e máscaras apropriadas | E p. 1, Requisito 2, item 3 | Atendido na Figure1.png. Quatro Gaussianas, Sobel direto e Sobel após suavização executados em cada painel via `correlate2d`. As máscaras originais foram preservadas e os efeitos documentados. |
-| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | Pendente. Projeções geométricas da régua foram exportadas para inspeção, mas nenhum valor decimal foi aceito como leitura automática. Os tempos de referência não são contingência. |
-| R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | Parcial. Extração espacial, interpolação limitada e reamostragem uniforme a 5.000 Hz implementadas e testadas sinteticamente; sem R09, não há séries temporais oficiais nem resultados reamostrados. |
+| R09 | Ler o eixo temporal e mapear a duração em segundos | E p. 1, Requisito 2, item 4 | Atendido na Figure1.png. OCR por modelos de fonte e associação com a grade validaram 33 rótulos e três durações de 0,500 s. O resíduo máximo foi inferior a 0,687 ms em todos os painéis. |
+| R10 | Converter pixels da curva para tempo e reamostrar/interpolar | E p. 1, Requisito 2, item 4 | Atendido na Figure1.png. Três séries float64 finitas, com 2.500 amostras em [0; 0,500) a 5.000 Hz, preservam as amplitudes relativas do raster. As estimativas constantes nas bordas têm máscara própria. |
 | R11 | Áudio a 5.000 amostras/s, PCM de 16 bits, mono | E p. 1, Requisito 2, item 4 | cabeçalhos WAV lidos independentemente |
 | R12 | Salvar automaticamente normal.wav, still.wav e vsd.wav | E p. 1, Requisito 2, item 5 | arquivos gerados pelo código |
 | R13 | Entregar scripts comentados e organizados | E p. 2, §3, item 1 | código da correlação comentado. Scripts completos a entregar |
@@ -77,7 +74,7 @@ Não atribuir os itens desta seção a frases inexistentes na especificação.
 | U02 | Sem deep learning ou modelos de IA para extrair as curvas | U |
 | U03 | Sem recortes manuais na solução final; não fabricar experimentos | U, coerente com automação de E |
 | U04 | Python 3.11, módulos simples, testes e documentação em português | U |
-| U05 | As Etapas 1–5 cobriram preparação, correlação, validação, segmentação e remoção gráfica. A autorização atual cobre a filtragem espacial e suas verificações. Cada etapa posterior exige autorização própria. | U |
+| U05 | A autorização atual encerra a Etapa 7 e cobre leitura, calibração e reamostragem em ponto flutuante. A Etapa 8 exige autorização própria. | U |
 | U06 | Versionamento atômico, pushes imediatos, repositório privado, originais ignorados | U; AGENTS.md |
 | U07 | Explicar eixo vertical invertido, lacunas e limites da resolução | U; necessidade matemática do mapeamento |
 | U08 | Produzir relatórios independentes de cada etapa e PDF acadêmico final imprimível | U, complementa R14–R21 |
@@ -87,6 +84,7 @@ Não atribuir os itens desta seção a frases inexistentes na especificação.
 | D03 | Delimitar os painéis por componentes neutros de oito vizinhos e confirmar a distribuição do azul nas colunas | adotada na Etapa 4 após comparação com intensidade, cor, projeções e conectividade de quatro vizinhos |
 | D04 | Delimitar a plotagem por projeções; separar a grade neutra e distinguir anotações azuis por geometria e continuidade | adotada na Etapa 5; preserva os pixels originais aceitos e as réguas RGB |
 | D05 | Preservar a máscara limpa como representação principal e usar respostas de Gaussiano e Sobel como auxiliares | adotada na Etapa 6 após observar preenchimento de separações, sobretudo no VSD |
+| D06 | Conferir os decimais com a progressão da grade e registrar a extensão constante permitida nas bordas em até dois pixels | adotada e testada na Etapa 7 |
 
 E proíbe explicitamente funções prontas de correlação. Não lista uma biblioteca
 obrigatória nem proíbe integralmente NumPy/OpenCV/Pillow. O uso auxiliar é uma
@@ -103,11 +101,10 @@ mais de um pixel candidato por coluna. As posições aproximadas dos gráficos
 não serão usadas como recortes fixos da solução final.
 
 Leitura visual das escalas: Normal 5,665–6,165 s; Still 1,345–1,845 s;
-VSD 1,085–1,585 s. Cada intervalo representa 0,500 s. Isto é observação do
-material, não calibração automática implementada nem precisão experimental.
-R09 exige mapear a duração; a precisão realizável deve considerar espessura
-do traço e legibilidade dos números. Não supor 8 s pela duração das gravações
-completas mencionada no artigo.
+VSD 1,085–1,585 s. Essas observações independentes são oráculos de avaliação.
+A Etapa 7 obteve os mesmos intervalos pela régua e pela grade. A precisão
+em x depende da espessura do traço e da grade. A duração lida corresponde
+ao trecho exibido, de 0,500 s, enquanto o artigo descreve gravações completas.
 
 A, p. 35 (PDF p. 2), relata aquisição em 8.000 Hz/16 bits/mono e seleção manual
 de sístoles. E exige 5.000 Hz e automação: prevalece E. Goertzel e gráficos
