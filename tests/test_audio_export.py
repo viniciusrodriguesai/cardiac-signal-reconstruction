@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from src.audio_export import (
-    compute_quantization_metrics, compute_shared_gain, export_wav, quantize_pcm16,
+    compute_quantization_metrics, compute_shared_gain, export_wav, load_calibrated_audio, quantize_pcm16,
     validate_audio_signal, validate_wav,
 )
 
@@ -186,3 +186,40 @@ def test_quantization_metrics_match_manual_errors_and_power():
 def test_sqnr_is_absent_when_exact_conversion_has_no_error(values):
     metrics = compute_quantization_metrics(values, values.copy())
     assert metrics["rmse"] == 0 and metrics["sqnr_db"] is None
+
+
+@pytest.mark.parametrize("field", [
+    "identity", "relative_grid", "absolute_grid", "duration", "boundary", "frame_count",
+])
+def test_npz_loading_rejects_inconsistent_calibration(tmp_path, field):
+    panel = tmp_path / "normal"
+    panel.mkdir()
+    path = panel / "resampled_5000hz.npz"
+    times = np.linspace(0, 0.5, 2500, endpoint=False)
+    archive = {
+        "amplitude_pixels": np.zeros(2500), "time_relative_seconds": times.copy(),
+        "time_absolute_seconds": times + 3.0, "boundary_held": np.zeros(2500, dtype=bool),
+        "sample_rate_hz": 5000, "duration_seconds": 0.5,
+    }
+    metadata = {
+        "signal": "normal", "axis": {"t0": 3.0, "t1": 3.5}, "sample_rate_hz": 5000,
+        "sample_count": 2500, "duration_seconds": 0.5, "last_sample_seconds_relative": 0.4998,
+        "boundary_hold_sample_indices": [],
+    }
+    np.savez(path, **archive)
+    assert load_calibrated_audio(path, metadata).values.size == 2500
+    if field == "identity":
+        metadata["signal"] = "still"
+    if field == "relative_grid":
+        archive["time_relative_seconds"][1] = 0.0
+    if field == "absolute_grid":
+        archive["time_absolute_seconds"] += 0.01
+    if field == "duration":
+        metadata["axis"]["t1"] = 3.6
+    if field == "boundary":
+        archive["boundary_held"][-1] = True
+    if field == "frame_count":
+        metadata["sample_count"] = 2499
+    np.savez(path, **archive)
+    with pytest.raises(ValueError, match="calibração"):
+        load_calibrated_audio(path, metadata)
