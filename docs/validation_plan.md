@@ -181,6 +181,38 @@ para medir o algoritmo; não poderá substituir o processamento automático fina
 Não há ground truth acústico neste conjunto. Inspeção visual é necessária, mas
 sozinha não deve ser chamada de medida objetiva de fidelidade sonora.
 
+### Execução parcial da Etapa 7
+
+Critérios usados nesta avaliação: arrays sintéticos conhecidos devem apresentar
+erro absoluto médio ≤ 0,5 pixel na posição central rasterizada, erro de pico/vale
+≤ 0,5 pixel, lacunas internas ≤2 colunas interpoladas linearmente e lacunas
+maiores/extremidades mantidas ausentes. Reamostragem sintética deve dar passo
+0,0002 s e `round(T·5000)` amostras. Para o raster oficial, registrar cobertura
+de colunas e ambiguidade, sem inferir erro acústico. Esses critérios são
+decisões de engenharia, não limiares oficiais do professor.
+
+| Verificação | Resultado medido |
+|---|---|
+| Calibração afim, independente dos tempos da Figure1 | Vetores de teste em coordenadas globais: 17 px → 2,3 s; 117 px → 2,8 s; 67 px → 2,55 s. Erro numérico dentro da tolerância `pytest.approx`; é teste da fórmula, não OCR oficial. |
+| Senoide sintética rasterizada | MAE de centro vertical = 0 pixel; pico e vale = ±8 px exatos nos oráculos do raster. |
+| Máscara espessa constante e rampa | Centros de bandas recuperados exatamente nos casos artificiais; entrada original preservada. |
+| Lacunas | Duas colunas internas interpoladas linearmente; três colunas e as extremidades continuam NaN e sem extrapolação. |
+| Reamostragem sintética | 0,5 s, 5.000 Hz: N=2.500, passo 0,0002 s, última posição 0,4998 s e duração N/fs=0,5 s; valores float64 finitos. |
+| Painéis oficiais | Normal: 668/669 colunas ocupadas, 1 coluna ausente, 1 ambígua, até 3 faixas/coluna. Still: 666/669 ocupadas, 3 ausentes, 1 ambígua, até 2 faixas. VSD: 668/668 ocupadas, 0 ausentes, 5 ambíguas, até 3 faixas. Nenhuma coluna foi interpolada. |
+| Calibração e resultado oficial em segundos | Não executados: nenhuma leitura OCR clássica local estava disponível. Duração e início/fim são nulos no JSON; valores de referência não foram usados como fallback. |
+| Aliasing e resolução | Não há duração obtida automaticamente para estimativa por painel. 5 kHz só define malha de saída; não representa resolução informativa do raster nem desfaz aliasing. |
+
+Comandos executados: `python -m pytest -q tests/test_signal_extraction.py`
+(10 passaram, 0 falharam, 0 ignorados),
+`python -m tests.signal_extraction_experiments` (3 painéis, 3,48 s na execução
+registrada) e `python -m pytest -q` (suíte anterior, 149 aprovados antes dos
+10 novos). A execução completa atual em `-v` e `-q` será registrada no
+Relatório 07. Ver também `outputs/intermediate/signal_extraction/` local.
+
+V09 continua pendente; portanto V11 só foi demonstrado em dados sintéticos.
+V07–V08 e V10 têm cobertura sintética parcial; V12 e as métricas de comparação
+com marcadores temporais oficiais continuam pendentes.
+
 ## Áudio: planejado para a Etapa 8
 
 | Caso | Verificação futura | Critério |
