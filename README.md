@@ -4,14 +4,13 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Etapas 1–6 concluídas; Etapa 7 em andamento.** Extração espacial inicial
-dos três traçados e reamostragem genérica foram implementadas e exercitadas.
-A leitura automática dos tempos impressos ainda está pendente; não há séries
-temporais oficiais calibradas nem saídas a 5.000 Hz. R09 pendente e R10 parcial.
-R01–R08 seguem atendidos no escopo verificado.
+**Etapas 1–7 concluídas.** A régua de cada painel foi lida automaticamente.
+Normal, Still e VSD têm duração de 0,500 s e 2.500 amostras float64 a 5.000 Hz.
+R01–R10 estão atendidos no escopo verificado. A exportação de áudio pertence
+à Etapa 8.
 
-O objetivo futuro é extrair automaticamente os traçados Normal, Still e VSD da
-Figure1.png e reconstruir aproximadamente três sinais de áudio. Uma imagem de
+O projeto extrai automaticamente os traçados Normal, Still e VSD da
+Figure1.png para a reconstrução aproximada de três sinais de áudio. Uma imagem de
 forma de onda tem resolução limitada; ela não permite prometer recuperação
 perfeita da gravação original nem sustenta diagnóstico médico.
 
@@ -279,6 +278,33 @@ incluindo aquecimento, e pode levar alguns minutos.
 Consulte os parâmetros, as medidas e as recomendações para a próxima etapa
 no [relatório da Etapa 6](docs/development_reports/06_spatial_filtering.md).
 
+## Extração temporal e reamostragem
+
+O executor reutiliza as réguas RGB, as máscaras de grade e as trajetórias
+espaciais salvas pelas Etapas 5 e 7. Rode na raiz com os intermediários locais
+já presentes. Em um clone com a figura local e sem os intermediários, execute
+primeiro `python -m tests.preprocessing_experiments` e depois
+`python -m tests.signal_extraction_experiments` no ambiente do projeto.
+
+```powershell
+.\.venv\Scripts\python.exe -m tests.time_calibration_experiments
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+O reconhecedor clássico gera os modelos de algarismos, ponto e vírgula com
+Pillow. A execução validada usou Arial, localizada automaticamente no Windows.
+O executor aceita `--font caminho.ttf` para outra fonte com dígitos tabulares.
+As marcas da grade confirmam as hipóteses de leitura. O ajuste rejeita escalas
+inconsistentes e usa as duas extremidades reconhecidas para medir a duração.
+
+Os arquivos locais `outputs/waveforms/{normal,still,vsd}/extracted_time_series.npz`
+conservam o traçado e as incertezas do raster. Os arquivos `resampled_5000hz.npz`
+guardam tempos, amplitudes em pixels e a máscara `boundary_held` da extensão
+constante nas bordas. As ampliações, os caracteres segmentados, os modelos,
+os resíduos e o comparativo estão em `outputs/intermediate/time_calibration/`.
+O [relatório da Etapa 7](docs/development_reports/07_signal_extraction.md)
+registra os valores lidos, as ambiguidades e os limites de resolução.
+
 ## Estado, limites e próximos passos
 
 Etapa 1 contempla materiais locais, rastreabilidade, estrutura e ambiente.
@@ -286,15 +312,12 @@ A Etapa 2 entrega o operador de correlação. O pipeline e os áudios são
 entregas das etapas seguintes.
 O artigo usou aquisição a 8.000 Hz e seleção manual; o trabalho exige 5.000 Hz
 e processamento automático. Não reproduzir os métodos do artigo fora do escopo.
-As ROIs preservam as réguas. A leitura automática da escala temporal ainda
-está pendente. A implementação parcial da Etapa 7 extrai trajetórias espaciais
-e registra ambiguidades, sem usar tempos de referência como contingência.
-
 A Etapa 6 preserva a máscara limpa como entrada principal. O Gaussiano
 de 3 × 3 com sigma de 0,55 px e as respostas assinadas de Sobel são
 auxiliares. No VSD denso, a prioridade é a máscara e o Sobel direto
-porque máscaras de 5 × 5 unem trechos próximos. O código e os intermediários
-da Etapa 7 documentam o estado parcial e as saídas espaciais sem calibração.
+porque máscaras de 5 × 5 unem trechos próximos. A malha de 5.000 Hz representa
+a interpolação do traçado preservado. O raster disponibiliza cerca de uma
+posição horizontal a cada 0,75 ms.
 Consultar o
 [plano completo](docs/implementation_plan.md) e o
 [relatório da Etapa 1](docs/development_reports/01_project_setup.md).
