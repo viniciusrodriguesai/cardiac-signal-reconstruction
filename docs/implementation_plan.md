@@ -1,8 +1,9 @@
 # Plano completo de desenvolvimento
 
-As **Etapas 1–8** foram concluídas. As etapas 9–10 descrevem o trabalho
-planejado. Cada uma começa após autorização explícita e leitura de AGENTS.md,
-dos requisitos e dos relatórios anteriores.
+As **Etapas 1–8** foram concluídas. A **Etapa 9** concluiu a validação
+técnica integrada e deixou a comparação auditiva humana pendente. A **Etapa
+10** depende de autorização explícita e da leitura de AGENTS.md, dos
+requisitos e dos relatórios anteriores.
 
 Os IDs R e U referem-se a [requirements.md](requirements.md). Cada etapa terá
 relatório próprio em development_reports/, com comandos, teoria, resultados
@@ -182,6 +183,12 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 - **Domínio:** 16 bits não significam fidelidade equivalente à gravação original.
 
 ## 9. Validação integrada e análise comparativa
+
+- **Estado:** pipeline validado desde a Figure1.png em duas execuções limpas
+  e em um clone Windows com venv nova. Os 242 testes passaram no ambiente
+  principal. Há prévias de escuta com PCM verificado e roteiro para a equipe.
+- **Evidências:** [Relatório 09](development_reports/09_integrated_validation.md)
+  e `outputs/intermediate/integrated_validation/`.
 
 - **Objetivo:** verificar todos os requisitos no fluxo completo e comparar resultados.
 - **Requisitos:** R01–R17, sobretudo R15–R16.
