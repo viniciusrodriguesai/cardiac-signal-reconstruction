@@ -42,8 +42,11 @@ def ruler_label_regions(ruler: np.ndarray) -> tuple[np.ndarray, tuple[int, int],
     # Exclui bordas verticais que atravessam quase toda a régua.
     valid = (gray < 220).mean(axis=0) < 0.8
     dark_counts = ((gray < 215) & valid).sum(axis=1)
-    text_rows = _runs((dark_counts > max(1, 0.015 * gray.shape[1]))
-                      & (dark_counts < 0.6 * gray.shape[1]))
+    narrow = dark_counts < 0.6 * gray.shape[1]
+    peak = dark_counts[narrow].max(initial=0)
+    # A cauda da vírgula pode ter pouca tinta. Ela fica na margem de
+    # reconhecimento abaixo da faixa usada para estimar a altura dos dígitos.
+    text_rows = _runs(narrow & (dark_counts > max(1, 0.015 * gray.shape[1], 0.15 * peak)))
     if not text_rows:
         raise ValueError("A régua não contém uma faixa de texto legível.")
     top, bottom = max(text_rows, key=lambda span: span[1] - span[0])
