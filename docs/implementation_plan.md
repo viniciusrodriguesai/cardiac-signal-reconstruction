@@ -132,6 +132,10 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 
 ## 7. Extração e amostragem das curvas
 
+- **Estado da execução atual:** parcial; a etapa não está concluída. Trajetórias
+  espaciais foram extraídas dos três painéis e as primitivas de interpolação e
+  reamostragem foram testadas em sintéticos. A leitura automática dos números
+  temporais não foi obtida, então não há duração nem série oficial em segundos.
 - **Objetivo:** transformar pixels em amplitude e tempo para cada classe.
 - **Requisitos:** R09–R10, U07.
 - **Arquivos:** src/signal_extraction.py, tests/test_signal_extraction.py,
@@ -143,8 +147,10 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 - **Dependências:** curvas limpas e marcações temporais preservadas para calibração.
 - **Testes:** curvas sintéticas conhecidas, lacunas curtas/longas, picos múltiplos,
   orientação, escala temporal, N e convenção de intervalo documentados.
-- **Conclusão:** três séries finitas com unidade temporal rastreável; incerteza de
-  pixels e trechos interpolados identificados; malha de saída a 5.000 Hz.
+- **Critério ainda não satisfeito:** três séries finitas com unidade temporal
+  rastreável; incerteza identificada; malha de saída a 5.000 Hz. Não declarar
+  conclusão enquanto a calibração automática e os três resultados oficiais
+  não tiverem sido avaliados.
 - **Riscos:** VSD denso, máximos verticais quase sobrepostos, perda de ciclos por pixel.
 - **Entregáveis:** séries e plots locais, testes e relatório; sem prometer áudio perfeito.
 - **Domínio:** amplitude normalizada versus unidade física, duração e resolução efetiva.
