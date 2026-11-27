@@ -257,18 +257,23 @@ em `outputs/intermediate/time_calibration/` e os arquivos NPZ em
 `.venv`. A forma de onda, as métricas, os hashes e a limitação de escuta
 estão no [relatório da Etapa 8](development_reports/08_audio_reconstruction.md).
 
-## Integração e entrega: planejado para as Etapas 9 e 10
+## Integração: verificações da Etapa 9
 
-1. Executar o pipeline sem intervenções sobre originais íntegros; verificar três saídas.
-2. Comparar curva reconstruída em coordenadas de imagem com o original; reportar
-   cobertura, distância em pixels e falhas por classe, sem inventar sinal original.
-3. Comparar formas de onda normalizadas com política de escala explícita e registrar
-   escuta real dos três áudios, em volume adequado e sem finalidade diagnóstica.
-4. Repetir com mesma entrada/configuração; comparar arrays e hashes WAV quando
-   determinísticos; registrar versões transitivas, SO e comandos em ambiente limpo.
-5. Rodar suíte completa; nenhum caso ignorado será contado como aprovado.
-6. Auditar código para chamadas proibidas e intervenções manuais ocultas.
-7. Revisar PDF, intermediários acadêmicos, referências, impressão e requisitos R13–R23.
+| Critério | Evidência executada |
+|---|---|
+| V10. Reconstruir desde a imagem original, em diretório vazio | Duas execuções do CLI produziram os três WAVs. Um teste roda o fluxo com NPZ, metadados e áudio obsoletos no destino e verifica a igualdade com a execução limpa. |
+| V11. Comparar a repetição e as Etapas 4–8 | Arrays de máscaras, filtros, trajetória e áudio iguais entre repetições. Dados anteriores preservados em cópia local e confrontados elemento a elemento. |
+| V12. Inspecionar a fidelidade ao raster | Sobreposição, distância na coluna, candidatos ambíguos, extremos e amostras de borda. A investigação isolada da escala percentual mede a diferença entre linha de base e grade. |
+| V13. Auditar WAV e comparar sinais | Cabeçalhos e 7.500 códigos relidos. Ganho comum, erro de quantização, energia em janelas de 50 ms e espectros calculados dos três áudios. |
+| V14. Validar falhas e preservação dos resultados | Entradas ausentes, corrompidas ou incompatíveis, régua ilegível, segmentação insuficiente e falha simulada de publicação. |
+| V15. Verificar instalação e dependência do OCR | Clone Windows com venv nova e instalação de requirements.txt. Comparação de Arial, Liberation Sans e fonte padrão do Pillow. |
+
+A comparação visual é executada. A escuta humana requer registro de uma pessoa.
+O relatório de desenvolvimento reúne resultados, comandos e limitações.
+[Relatório 09](development_reports/09_integrated_validation.md)
+
+Na Etapa 10 serão avaliados a consolidação do relatório acadêmico, o PDF, a
+impressão e os demais aspectos da entrega.
 
 ## Verificação da preparação
 
