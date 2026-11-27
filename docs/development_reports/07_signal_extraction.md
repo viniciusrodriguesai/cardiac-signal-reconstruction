@@ -1,6 +1,9 @@
 # Relatório de desenvolvimento — Etapa 7: extração de sinais
 
-**Estado: parcial; não atende aos critérios de conclusão da Etapa 7.** A extração
+**Estado atual: Etapa 7 concluída**, com R09 e R10 atendidos na execução
+descrita na seção 11.
+
+**Estado registrado na primeira execução.** A extração
 espacial foi implementada e executada nos três painéis. A leitura automática
 dos valores decimais da régua não foi concluída. Por isso, não foram atribuídos
 tempos às séries oficiais nem executada sua reamostragem a 5.000 Hz. Nenhum
@@ -313,3 +316,248 @@ representação espacial float64 das três curvas com colunas observadas e
 ambíguas explicitadas, não três sinais temporais calibrados. Figure1.png tem
 resolução espacial limitada; 5 kHz não recuperaria conteúdo ausente; não há
 garantia de recuperação acústica perfeita nem uso diagnóstico.
+
+## 11. Continuação em 27/11/2026
+
+A autorização da Etapa 7 cobre R09–R10, desde a leitura automática das réguas
+até a validação das séries em ponto flutuante. O enunciado oficial (p. 1,
+Requisito 2, item 4) pede leitura do eixo, mapeamento em segundos e reamostragem
+a 5.000 Hz. A Etapa 8 abrange a quantização PCM e a exportação WAV.
+Esta sessão começou em a8aaaeb, com 120 commits e 159 testes aprovados.
+Foram reutilizados os recortes RGB, as máscaras de grade e os arquivos da
+extração espacial. A Figure1.png manteve o SHA-256 da seção 1.
+
+### 11.1 Investigação das réguas
+
+As réguas RGB preservadas medem 691 × 15 px em Normal e VSD e 691 × 16 px
+em Still. As ampliações por vizinho mais próximo mostraram algarismos
+sem serifa de cerca de oito pixels de altura, hastes com cerca de um a dois
+pixels de largura, pouco espaço entre dígitos e pontos de baixo contraste
+junto à linha de base. O fundo local típico é próximo de 240 em níveis de
+cinza. Em Normal, o primeiro grupo numérico ocupa aproximadamente 25
+colunas na projeção. A palavra “seconds” ocupa uma região separada entre
+duas marcas. Os rótulos adjacentes a essa palavra estão deslocados, de modo
+que o centro da caixa de texto e o centro da marca diferem.
+
+Foram salvas ampliações em RGB, contraste aumentado com inversão e máscaras
+com limiares 128, 165, 205 e 228. Em Normal, 128 separou partes de um mesmo
+algarismo, e 165 uniu vários glifos fracionários. Com 205 e 228 apareceram
+junções adicionais e partes da moldura. Componentes conexos e projeções
+ajudaram a delimitar a linha e os grupos. A segmentação de cada dígito
+passou a depender do encaixe dos modelos, pois o limiar ou uma coluna branca
+entre todos os caracteres seriam instáveis. A ampliação mostrou os pixels
+do raster com mais clareza.
+
+A comparação inicial por células em cinza confundiu alguns 8 e 9 e, em
+alguns encaixes, ponto e vírgula. O segundo ensaio pontuou a palavra
+recomposta, compartilhando origem, avanço entre dígitos e linha de base.
+O Arial normal teve menos trocas de primeiro candidato que o Aileron
+embutido no Pillow no ensaio oficial. Uma leitura inicial em Normal chegou
+a sugerir 6.1656 no último grupo por encaixar uma célula estreita extra.
+A faixa plausível de largura por altura e de extensão total da caixa
+eliminou essa segmentação. Um caso sintético com vírgula revelou outro
+problema. A pequena cauda do separador ampliava a altura estimada dos
+algarismos. O método passou a estimar a altura a partir das linhas com
+suporte substancial de tinta, preservando a margem da vírgula na comparação.
+
+Foram conferidos o PATH e os diretórios usuais de instalação do Tesseract
+no Windows, inclusive os diretórios locais de programas e pacotes Winget.
+Nenhum executável ou instalação parcial foi encontrado nessas consultas.
+A tentativa anterior e seu erro 0x800704c7 permanecem na seção 6. O
+reconhecimento por modelos resolveu o bloqueio com as dependências
+existentes. A documentação do Tesseract 5 distingue o motor neural LSTM
+do motor legado e informa que os dados do legado vêm do conjunto
+compatível tessdata. A escolha adotada dispensa instalação, motor externo
+e intervenção manual. [Qualidade de entrada](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)
+e [motores do Tesseract](https://tesseract-ocr.github.io/tessdoc/Command-Line-Usage.html).
+
+### 11.2 Reconhecimento numérico e calibração
+
+O módulo src/decimal_recognition.py gera isoladamente modelos para
+0–9, ponto e vírgula a partir de fonte tipográfica. Usa Arial quando
+disponível, com busca de Liberation Sans e Aileron como alternativas de
+fonte. O executor também aceita um TTF explícito. A execução oficial
+validada foi em Arial. Os modelos surgem de desenhos independentes da
+figura. A rasterização usa modelos com quatro fases por eixo e converte
+cada célula para resolução nativa pela média de área. A dispersão da
+tinta nos modelos é aproximada por suavização Gaussiana separável com
+a correlação do grupo. A imagem oficial preservada entra como régua RGB.
+
+A conversão para cinza e a mediana de cada linha estimam a intensidade
+do fundo. As projeções localizam palavras, e o classificador considera
+de dois a seis algarismos com um separador decimal entre eles. O
+encaixe compara fases subpixel, altura, largura e posição do separador.
+Para a tinta da célula $I$ e um modelo $M$, minimiza-se
+$\lVert I-aM\rVert_2^2$. O ganho ótimo é
+$a=\langle I,M\rangle/\langle M,M\rangle$, o que reduz a influência de
+contraste. Os melhores encaixes por célula são combinados, e a palavra
+recomposta é pontuada por
+
+$$
+E = 1 - \frac{\langle I,M\rangle^2}
+                 {\langle I,I\rangle\langle M,M\rangle}.
+$$
+
+Considera-se a menor pontuação como melhor encaixe. A margem registrada
+é a diferença entre os erros dos dois melhores valores numéricos. Ela
+mede separação de candidatos e não é uma probabilidade. Limiarizar antes
+da comparação descartaria intensidades úteis entre glifos, como ficou
+visível nas junções. A comparação em cinza conservou essas intensidades.
+
+Em src/time_calibration.py, a projeção vertical da máscara de grade
+localiza marcas internas. Grupos de colunas próximos são agregados e
+seus centros são ponderados pela fração de linhas que contêm grade.
+Uma reta de mínimos quadrados relaciona esses centros aos índices das
+marcas. Ela estima o centro das duas marcas externas e exige que ambos
+sejam coerentes com os limites da plotagem. A associação usa a
+distância entre o centro da palavra e a marca mais próxima. A tolerância
+é 32% da menor distância para uma marca vizinha. A palavra “seconds”
+fica fora dessa tolerância nos três painéis.
+
+A progressão crescente é inferida de pares das melhores leituras. Cada
+valor aceito precisa aparecer entre as hipóteses da sua própria
+imagem, inclusive nas duas extremidades, com erro de até 0,34 e
+diferença de até 0,045 do menor erro local. O ajuste exige apoio visual
+de pelo menos 80% das marcas e concordância da primeira leitura em
+pelo menos 60%, com mínimos de quatro e três respectivamente. Escalas
+concorrentes com apoio igual e perda visual muito próxima são
+rejeitadas. Os resíduos da projeção e da transformação temporal devem
+ser compatíveis com 1,5 pixel de tolerância. Rótulos sem candidato
+compatível permanecem ausentes na evidência. Os intervalos esperados da
+Figure1 aparecem como oráculos nos testes e não são usados pelo ajuste.
+
+### 11.3 Resultados medidos
+
+As hipóteses aceitas a partir das imagens, em segundos, foram:
+
+| Sinal | Rótulos aceitos em ordem crescente |
+|---|---|
+| Normal | 5,665 · 5,715 · 5,765 · 5,815 · 5,865 · 5,915 · 5,965 · 6,015 · 6,065 · 6,115 · 6,165 |
+| Still | 1,345 · 1,395 · 1,445 · 1,495 · 1,545 · 1,595 · 1,645 · 1,695 · 1,745 · 1,795 · 1,845 |
+| VSD | 1,085 · 1,135 · 1,185 · 1,235 · 1,285 · 1,335 · 1,385 · 1,435 · 1,485 · 1,535 · 1,585 |
+
+| Sinal | Marcas extremas em x global (px) | Escala (ms/px) | Resíduo máximo / RMSE (ms) | Duração (s) | Amostras a 5.000 Hz |
+|---|---:|---:|---:|---:|---:|
+| Normal | 32,102 a 699,339 | 0,74936 | 0,618 / 0,322 | 0,500 | 2.500 |
+| Still | 32,350 a 697,987 | 0,75116 | 0,686 / 0,301 | 0,500 | 2.500 |
+| VSD | 28,748 a 695,503 | 0,74990 | 0,352 / 0,165 | 0,500 | 2.500 |
+
+Trinta das 33 melhores leituras locais foram mantidas. Em Normal, o ajuste
+selecionou 6,065 (segunda hipótese local, erro 0,14597) e 6,165 (quarta,
+0,25264), diante de 8,065 e 8,165 como primeiras hipóteses. As margens
+entre os dois melhores valores nesses grupos foram 0,00099 e 0,00538.
+Em VSD, 1,085 (segunda hipótese, erro 0,07706) foi aceito no lugar da
+primeira hipótese 1,095, com margem de 0,00057. Todas as leituras
+selecionadas têm suporte na imagem correspondente. O resíduo máximo
+em cada painel é inferior à duração equivalente a um pixel horizontal.
+Um deslocamento de ±1 px em x representa cerca de ±0,75 ms.
+
+### 11.4 Traçados e tratamento das extremidades
+
+As amplitudes originais e as máscaras de pontos observados, interpolados
+e ambíguos foram preservadas nos arquivos da série raster. O tempo
+relativo usa $(x-x_0)\alpha$. A saída é obtida por interpolação linear
+entre amostras adjacentes na malha semiaberta $[0;0{,}500)$, com passo de
+0,0002 s. A última posição é 0,4998 s e N/fs vale 0,500 s. O controle de
+cobertura verifica o último ponto efetivo da malha, inclusive quando
+N é arredondado para baixo.
+
+Não houve lacunas internas a preencher nos três traçados. Normal e
+Still têm uma e três colunas ausentes à direita, respectivamente.
+Em VSD, a primeira coluna observada fica cerca de 0,25 px à direita
+da marca estimada. Foi adotada a extensão constante explícita de
+no máximo dois pixels nas bordas, usando a amplitude observada mais
+próxima. O limite é uma decisão de engenharia baseada na resolução
+da imagem. Cada ponto estendido recebeu o indicador boundary_held.
+Os índices com extensão foram 2499 no Normal, 2497–2499 em Still e
+0 em VSD. O caminho original permaneceu float64. O raster subjacente
+conserva NaN nas colunas sem observação, e as séries finais têm zero
+valores não finitos. A interpolação linear mantém a escala relativa e
+pode atenuar os extremos amostrados entre posições da nova malha.
+
+| Sinal | Faixa raster (px) | Faixa a 5.000 Hz (px) | Colunas ambíguas |
+|---|---:|---:|---:|
+| Normal | −52,50 a 64,50 | −51,85 a 62,15 | 1 |
+| Still | −46,50 a 44,50 | −46,02 a 44,17 | 1 |
+| VSD | −46,50 a 46,00 | −45,60 a 45,08 | 5 |
+
+A amostragem raster equivale a cerca de 1.330 posições horizontais por
+segundo. A malha de 5 kHz densifica a representação e mantém a unidade
+relativa em pixels. Detalhes acústicos e oscilações não resolvidas na
+imagem continuam indisponíveis.
+
+### 11.5 Verificações e arquivos
+
+Ambiente comprovado: Python 3.11.0, NumPy 2.2.6, OpenCV 4.12.0,
+Pillow 12.0.0, Matplotlib 3.10.7, pytest 8.4.2 e fonte Arial regular
+instalada no Windows. A suíte completa terminou em 53,72 s, com 174
+aprovados, zero falhas e zero testes ignorados. Isso inclui os 159
+casos da primeira execução. Os 15 novos casos cobrem os dez algarismos
+e ambos os separadores em decimais sintéticos renderizados de forma
+independente, altura/largura variadas, associação, grades e leituras
+incompatíveis, falta de extremos, bordas, preservação de amplitudes e
+a reprodução oficial dos três painéis. A releitura dos NPZ confirmou
+a igualdade dos arrays raster, os 2.500 valores float64 finitos, as
+máscaras de margem e o SHA-256 da imagem. O último executor de
+evidências registrou 23,40 s, incluindo a geração de figuras. A pasta
+de saídas foi conferida sem presença de WAV.
+
+~~~powershell
+pdftotext -layout docs/references/Especificacao_do_Trabalho_Pratico.pdf -
+Get-Command tesseract -ErrorAction SilentlyContinue
+.\.venv\Scripts\python.exe -m py_compile src/decimal_recognition.py
+.\.venv\Scripts\python.exe -m py_compile src/time_calibration.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_signal_extraction.py
+.\.venv\Scripts\python.exe -m pytest -q tests/test_time_calibration.py -k 'not official'
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m tests.time_calibration_experiments
+git check-ignore data/raw/Figure1.png outputs/waveforms/vsd/resampled_5000hz.npz
+git ls-remote origin refs/heads/main
+gh repo view --json visibility
+~~~
+
+As ampliações da investigação são locais em
+outputs/intermediate/signal_extraction/investigation/. O diretório
+outputs/intermediate/time_calibration/ contém réguas RGB 4×, glifos
+segmentados, modelos em PNG/NPZ, comparativo com eixos comuns, gráficos
+de ajuste e os metadados com cada posição, pontuação, hipótese
+selecionada, ordem de seleção e resíduo. Em outputs/waveforms/, cada
+painel tem extracted_time_series.npz e resampled_5000hz.npz. O Git
+continua ignorando essas evidências e os materiais restritos.
+
+### 11.6 Commits da continuação
+
+Cada alteração foi preparada com staging seletivo, inspecionada com
+git diff e git diff --cached, e enviada imediatamente. Foi confirmado
+o push de todos os commits anteriores a este relatório. O repositório
+continua privado e a branch é main, com origin/main como upstream.
+
+| Commit | Alteração | Verificação pertinente |
+|---|---|---|
+| c9df4e3 | Cobertura real da malha | dez testes originais de extração |
+| 3a865a3 | Tempos raster e estimativa explícita de borda | dez testes originais de extração |
+| d3b98f4 | Reconhecimento clássico por modelos | ensaios nas três réguas e compilação |
+| f57e689 | Associação e consistência temporal | ensaio dos três painéis e compilação |
+| a7ace13 | Altura dos dígitos na presença de vírgula | 14 casos direcionados |
+| ff7209c | Exportação de resultados locais | executor dos três painéis |
+| 65f841c | Oráculos independentes e regressões | suíte completa de 174 testes |
+| 806c712 | Uso e saídas no README | revisão do diff e dos caminhos |
+| fca0a1c | Rastreabilidade de R09–R10 | comparação com os metadados |
+| d76a8e6 | Plano de implementação atualizado | revisão de escopo e saídas |
+| aa497d4 | Plano de validação atualizado | comparação com a suíte e os metadados |
+
+### 11.7 Perguntas para a apresentação
+
+| Pergunta | Resposta |
+|---|---|
+| Qual é a origem dos modelos de dígitos? | Uma fonte tipográfica rasterizada separadamente. O alfabeto do classificador contém dez algarismos e dois separadores. |
+| Como validar um 6 que parece 8? | Conferir as hipóteses de imagem com a progressão crescente sustentada pelas demais marcas. O 6 precisa estar entre as hipóteses daquela caixa. |
+| Por que calibrar com marcas e caixas de texto? | O centro de algumas caixas é deslocado para acomodar “seconds”. A grade estabelece x e o OCR estabelece o tempo impresso. |
+| O que acontece se a última leitura ficar ilegível? | A calibração falha explicitamente se a última marca não tiver hipótese visual coerente. |
+| Por que há amostras marcadas nas bordas? | Até dois pixels podem ficar sem amplitude após alinhamento com a grade. A extensão constante copia a observação mais próxima e marca cada amostra afetada. |
+| Por que o pico raster pode ser maior que o pico reamostrado? | Um ponto extremo pode cair entre dois instantes da malha de 5.000 Hz. A interpolação linear fica no intervalo dos vizinhos. |
+| O que representa 0,500 s? | É a diferença entre os valores aceitos das duas marcas extremas de cada janela exibida. |
+
+R09 e R10 foram atendidos na Figure1.png. A calibração foi obtida
+automaticamente nos três painéis e cada série foi validada na malha de
+5.000 Hz. A quantização PCM e a exportação de áudio permanecem na Etapa 8.
