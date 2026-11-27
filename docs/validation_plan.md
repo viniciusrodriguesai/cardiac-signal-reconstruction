@@ -205,9 +205,11 @@ decisões de engenharia, não limiares oficiais do professor.
 Comandos executados: `python -m pytest -q tests/test_signal_extraction.py`
 (10 passaram, 0 falharam, 0 ignorados),
 `python -m tests.signal_extraction_experiments` (3 painéis, 3,48 s na execução
-registrada) e `python -m pytest -q` (suíte anterior, 149 aprovados antes dos
-10 novos). A execução completa atual em `-v` e `-q` será registrada no
-Relatório 07. Ver também `outputs/intermediate/signal_extraction/` local.
+registrada). Após os dez novos casos, a suíte completa coletou 159 testes:
+`pytest -v` aprovou 159, reprovou 0 e ignorou 0 em 40,10 s; `pytest -q`
+aprovou 159, reprovou 0 e ignorou 0 em 29,17 s. O relatório 07 registra
+ambos os comandos e versões. Ver também
+`outputs/intermediate/signal_extraction/` local.
 
 V09 continua pendente; portanto V11 só foi demonstrado em dados sintéticos.
 V07–V08 e V10 têm cobertura sintética parcial; V12 e as métricas de comparação
