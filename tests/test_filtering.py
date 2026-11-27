@@ -8,6 +8,9 @@ import pytest
 from src import filtering
 from src.correlation import correlate2d
 from src.filtering import gaussian_filter, gaussian_kernel, sobel_filter
+from src.preprocessing import preprocess_graph
+from src.segmentation import segment_graphs
+from tests.test_segmentation import official_image
 
 
 SLIDE_SIGMA = 1 / math.sqrt(2 * math.log(2))
@@ -223,3 +226,44 @@ def test_broader_smoothing_can_bridge_a_known_gap_between_thin_bands():
     np.testing.assert_array_equal(low >= 0.5, bands)
     assert (high[4, 4:9] >= 0.5).all()
     assert (high[3:6, 4:9] >= 0.5).all()
+
+
+@pytest.mark.parametrize(
+    "signal,points",
+    [
+        ("normal", [(56, 114), (533, 10), (541, 179)]),
+        ("still", [(54, 107), (296, 99), (304, 126), (541, 162)]),
+        ("vsd", [(50, 106), (345, 17), (348, 192), (402, 54), (422, 131)]),
+    ],
+)
+def test_filtering_the_three_official_graphs(official_image, signal, points):
+    roi = next(region for region in segment_graphs(official_image) if region.signal == signal)
+    graph = preprocess_graph(roi)
+    trace = graph.trace_mask
+    original = trace.copy()
+    ruler = graph.ruler_image
+    trace.flags.writeable = False
+
+    smoothed = gaussian_filter(trace, 3, 0.55)
+    gradient = sobel_filter(trace)
+    combined = sobel_filter(smoothed)
+    np.testing.assert_array_equal(trace, original)
+    np.testing.assert_array_equal(smoothed >= 0.5, original)
+    np.testing.assert_array_equal(graph.ruler_image, ruler)
+    for result in (gradient, combined):
+        for values in (result.gx, result.gy, result.magnitude, result.orientation):
+            assert values.shape == original.shape and values.dtype == np.float64
+        assert np.isfinite(result.magnitude).all() and result.magnitude.max() > 0
+
+    q = math.exp(-1 / (2 * 0.55 ** 2))
+    for x, y in points:
+        assert original[y, x]
+        a, b, c, d, e, f, g, h, i = map(
+            int, original[y - 1:y + 2, x - 1:x + 2].flat
+        )
+        expected = (e + q * (b + d + f + h) + q ** 2 * (a + c + g + i)) / (1 + 2 * q) ** 2
+        gx = c + 2 * f + i - a - 2 * d - g
+        gy = g + 2 * h + i - a - 2 * b - c
+        assert smoothed[y, x] == pytest.approx(expected, abs=ATOL, rel=0)
+        assert gradient.gx[y, x] == gx and gradient.gy[y, x] == gy
+        assert gradient.magnitude[y, x] == pytest.approx(math.sqrt(gx**2 + gy**2))
