@@ -1,11 +1,26 @@
 """Máscaras e filtros espaciais para imagens bidimensionais."""
 
+from dataclasses import dataclass
 from numbers import Integral, Real
 
 import numpy as np
 from numpy.typing import ArrayLike, NDArray
 
 from src.correlation import correlate2d
+
+
+SOBEL_X = ((-1, 0, 1), (-2, 0, 2), (-1, 0, 1))
+SOBEL_Y = ((-1, -2, -1), (0, 0, 0), (1, 2, 1))
+
+
+@dataclass(frozen=True, eq=False)
+class SobelResult:
+    """Componentes assinadas, magnitude euclidiana e orientação em radianos."""
+
+    gx: NDArray[np.float64]
+    gy: NDArray[np.float64]
+    magnitude: NDArray[np.float64]
+    orientation: NDArray[np.float64]
 
 
 def gaussian_kernel(
@@ -57,3 +72,26 @@ def gaussian_filter(
     que alcançam o exterior continuam na máscara e multiplicam zero.
     """
     return correlate2d(image, gaussian_kernel(size, sigma))
+
+
+def sobel_filter(image: ArrayLike) -> SobelResult:
+    """Calcula o gradiente em coordenadas de imagem com extensão por zeros.
+
+    Gx é positivo quando a intensidade cresce para a direita e responde a
+    bordas verticais. Gy é positivo quando cresce para baixo e responde a
+    bordas horizontais. A orientação usa atan2(Gy, Gx) em [-pi, pi], medido
+    da direita no sentido horário, e vale NaN em gradientes nulos.
+
+    As respostas têm a forma da entrada e tipo float64. O exterior zero
+    pode produzir gradientes onde uma região não nula toca a margem.
+    """
+    gx = correlate2d(image, SOBEL_X)
+    gy = correlate2d(image, SOBEL_Y)
+    try:
+        with np.errstate(over="raise", under="ignore"):
+            magnitude = np.hypot(gx, gy)
+    except FloatingPointError as error:
+        raise OverflowError("A magnitude de Sobel excedeu a faixa de float64.") from error
+    orientation = np.full_like(magnitude, np.nan)
+    np.arctan2(gy, gx, out=orientation, where=magnitude != 0)
+    return SobelResult(gx, gy, magnitude, orientation)
