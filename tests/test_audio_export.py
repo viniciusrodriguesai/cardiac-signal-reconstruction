@@ -1,5 +1,6 @@
 """Verifica a exportação de áudio com oráculos manuais e séries locais."""
 
+from pathlib import Path
 import struct
 import wave
 
@@ -8,7 +9,7 @@ import pytest
 
 from src.audio_export import (
     compute_quantization_metrics, compute_shared_gain, export_wav, load_calibrated_audio, quantize_pcm16,
-    validate_audio_signal, validate_wav,
+    reconstruct_audio, validate_audio_signal, validate_wav,
 )
 
 
@@ -223,3 +224,48 @@ def test_npz_loading_rejects_inconsistent_calibration(tmp_path, field):
     np.savez(path, **archive)
     with pytest.raises(ValueError, match="calibração"):
         load_calibrated_audio(path, metadata)
+
+
+def test_exports_all_official_signals_to_exact_independently_quantized_wavs(tmp_path):
+    names = ("normal", "still", "vsd")
+    waveforms = tuple(Path("waveforms") / name / "resampled_5000hz.npz" for name in names)
+    calibration = Path("intermediate/time_calibration/time_calibration_metadata.json")
+    local_root = Path("outputs")
+    source_files = (*waveforms, calibration)
+    if not all((local_root / relative).is_file() for relative in source_files):
+        pytest.skip("Os NPZ oficiais e a calibração da Etapa 7 são artefatos locais.")
+    snapshots = {relative: (local_root / relative).read_bytes() for relative in source_files}
+    for relative, content in snapshots.items():
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes(content)
+    amplitudes = {}
+    for name, relative in zip(names, waveforms, strict=True):
+        with np.load(tmp_path / relative, allow_pickle=False) as source:
+            amplitudes[name] = source["amplitude_pixels"]
+    # Oráculo escalar em Python: arredondamento e empacotamento fora do NumPy.
+    peak = max(abs(float(value)) for signal in amplitudes.values() for value in signal)
+    expected_gain = 31128.65 / peak
+    report = reconstruct_audio(tmp_path)
+    assert report["gain_codes_per_pixel"] == pytest.approx(expected_gain)
+    assert sorted(p.name for p in (tmp_path / "audio").glob("*.wav")) == [f"{n}.wav" for n in names]
+    payloads = set()
+    for name, record in zip(names, report["results"], strict=True):
+        path = tmp_path / "audio" / f"{name}.wav"
+        codes = [round(float(sample) * expected_gain) for sample in amplitudes[name]]
+        expected_bytes = struct.pack("<2500h", *codes)
+        with wave.open(str(path), "rb") as reader:
+            assert reader.getparams()[:5] == (1, 2, 5000, 2500, "NONE")
+            assert reader.readframes(2500) == expected_bytes
+            assert not reader.readframes(1)
+        payloads.add(path.read_bytes())
+        assert path.stat().st_size == 5044
+        assert record["signal"] == name and record["saturated_samples"] == 0
+        assert record["metrics_px"]["max_abs_error"] <= 0.5 / expected_gain + 1e-12
+        with np.load(tmp_path / "intermediate/audio_export" / name / "samples.npz") as evidence:
+            np.testing.assert_array_equal(evidence["before_pcm_px"], amplitudes[name])
+            np.testing.assert_array_equal(evidence["quantized_pcm16"], codes)
+            np.testing.assert_array_equal(evidence["decoded_pcm16"], codes)
+    assert len(payloads) == 3
+    assert all((tmp_path / path).read_bytes() == data for path, data in snapshots.items())
+    assert all((local_root / path).read_bytes() == data for path, data in snapshots.items())
