@@ -4,10 +4,9 @@ Trabalho prático de **Introdução ao Processamento Digital de Imagens — UFPB
 2026.2**, professor Leonardo. Entrega prevista: **30/11/2026**, conforme a
 especificação oficial. Confirmar com o professor a data e o horário da apresentação.
 
-**Etapas 1–7 concluídas.** A régua de cada painel foi lida automaticamente.
-Normal, Still e VSD têm duração de 0,500 s e 2.500 amostras float64 a 5.000 Hz.
-R01–R10 estão atendidos no escopo verificado. A exportação de áudio pertence
-à Etapa 8.
+**Etapas 1–8 concluídas.** A régua de cada painel foi lida automaticamente.
+Normal, Still e VSD têm 2.500 amostras a 5.000 Hz em cada WAV PCM de 16 bits
+mono, com duração de 0,500 s. R01–R12 estão atendidos no escopo verificado.
 
 O projeto extrai automaticamente os traçados Normal, Still e VSD da
 Figure1.png para a reconstrução aproximada de três sinais de áudio. Uma imagem de
@@ -43,7 +42,7 @@ As dependências diretas estão fixadas em [requirements.txt](requirements.txt).
 | Matplotlib | 3.10.7 | figuras de comparação e estudo; não extrai as curvas |
 | Pillow | 12.0.0 | abrir/verificar formatos e metadados; não faz a correlação do grupo |
 | Pytest | 8.4.2 | testes unitários, com oráculos independentes |
-| wave | biblioteca padrão | futura escrita/leitura de WAV; não adicionar ao requirements.txt |
+| wave | biblioteca padrão | escrita e releitura de WAV PCM |
 
 O OpenCV selecionado requer NumPy >=2,<2.3 em Python >=3.9; NumPy 2.2.6
 atende a isso. Todas as versões diretas selecionadas declaram suporte ao Python
@@ -72,7 +71,9 @@ cardiac-signal-reconstruction/
 │   │   ├── 03_correlation_tests.md
 │   │   ├── 04_segmentation.md
 │   │   ├── 05_graphical_elements_removal.md
-│   │   └── 06_spatial_filtering.md
+│   │   ├── 06_spatial_filtering.md
+│   │   ├── 07_signal_extraction.md
+│   │   └── 08_audio_reconstruction.md
 │   ├── requirements.md
 │   ├── implementation_plan.md
 │   └── validation_plan.md
@@ -83,6 +84,8 @@ cardiac-signal-reconstruction/
 │   ├── preprocessing.py
 │   ├── filtering.py
 │   ├── signal_extraction.py
+│   ├── decimal_recognition.py
+│   ├── time_calibration.py
 │   └── audio_export.py
 ├── tests/
 │   ├── __init__.py
@@ -93,7 +96,12 @@ cardiac-signal-reconstruction/
 │   ├── test_preprocessing.py
 │   ├── preprocessing_experiments.py
 │   ├── test_filtering.py
-│   └── filtering_experiments.py
+│   ├── filtering_experiments.py
+│   ├── test_signal_extraction.py
+│   ├── signal_extraction_experiments.py
+│   ├── test_time_calibration.py
+│   ├── time_calibration_experiments.py
+│   └── test_audio_export.py
 ├── outputs/
 │   ├── intermediate/
 │   ├── waveforms/
@@ -107,9 +115,8 @@ cardiac-signal-reconstruction/
 └── README.md
 ```
 
-As funções disponíveis estão em `src/correlation.py`, `src/segmentation.py` e
-`src/preprocessing.py`. Os módulos das etapas futuras descrevem suas responsabilidades. Os diretórios de dados, referências e
-resultados têm .gitkeep versionado. A licença
+Os módulos em `src/` cobrem da correlação à exportação WAV. Os diretórios de
+dados, referências e resultados têm .gitkeep versionado. A licença
 MIT preexistente aplica-se ao código do projeto, sem conceder direitos sobre
 artigos ou materiais de terceiros, que não são incluídos no Git.
 
@@ -305,11 +312,38 @@ os resíduos e o comparativo estão em `outputs/intermediate/time_calibration/`.
 O [relatório da Etapa 7](docs/development_reports/07_signal_extraction.md)
 registra os valores lidos, as ambiguidades e os limites de resolução.
 
+## Gerar e reproduzir os WAVs
+
+Na raiz do projeto, com os três `resampled_5000hz.npz` e os metadados da
+calibração disponíveis conforme a seção anterior, execute:
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
+
+O comando reutiliza os NPZ da Etapa 7, aplica um ganho compartilhado e relê
+cada WAV para conferir o formato e todas as amostras. Os três arquivos ficam em
+`outputs/audio/`. Os dados brutos, o comparativo visual e os metadados ficam
+em `outputs/intermediate/audio_export/`. As saídas são locais e ignoradas pelo Git.
+
+Para ouvir em sequência no Windows, na raiz do projeto:
+
+```powershell
+foreach ($nome in 'normal', 'still', 'vsd') {
+    $wav = (Resolve-Path "outputs/audio/$nome.wav").Path
+    (New-Object System.Media.SoundPlayer -ArgumentList $wav).PlaySync()
+}
+```
+
+O ganho preserva as diferenças de amplitude em pixels e mantém zero como
+referência. Os painéis têm escalas percentuais normalizadas e o raster
+limita a resolução da reconstrução. As métricas e fórmulas constam no
+[relatório da Etapa 8](docs/development_reports/08_audio_reconstruction.md).
+
 ## Estado, limites e próximos passos
 
-Etapa 1 contempla materiais locais, rastreabilidade, estrutura e ambiente.
-A Etapa 2 entrega o operador de correlação. O pipeline e os áudios são
-entregas das etapas seguintes.
+A validação integrada e a comparação auditiva detalhada pertencem à Etapa 9.
+O relatório acadêmico final pertence à Etapa 10.
 O artigo usou aquisição a 8.000 Hz e seleção manual; o trabalho exige 5.000 Hz
 e processamento automático. Não reproduzir os métodos do artigo fora do escopo.
 A Etapa 6 preserva a máscara limpa como entrada principal. O Gaussiano
