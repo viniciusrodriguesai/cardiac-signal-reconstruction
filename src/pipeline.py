@@ -23,6 +23,7 @@ from src.preprocessing import preprocess_graph
 from src.segmentation import SIGNAL_NAMES, segment_graphs
 from src.signal_extraction import extract_waveform, resample_calibrated_waveform
 from src.time_calibration import calibrate_time_ruler
+from src.validation_figures import save_calibration_figure, save_processing_figures
 
 
 EVIDENCE_DIR = Path("intermediate/integrated_validation")
@@ -263,8 +264,11 @@ def run_pipeline(
             "source_sha256": sha256(raw).hexdigest(), "gain_codes_per_pixel": gain,
             "quantization_step_pixels": 1 / gain, "edge_hold_limit_pixels": EDGE_HOLD_PIXELS,
             "results": [result for _, result in panels], "stage_seconds": timings,
-            "elapsed_seconds": perf_counter() - start,
         }
+        with _stage("Figuras de processamento e calibração", timings, progress):
+            save_processing_figures(evidence, metadata["results"])
+            save_calibration_figure(evidence, metadata["results"])
+        metadata["elapsed_seconds"] = perf_counter() - start
         with _stage("Publicação dos resultados verificados", timings, progress):
             (evidence / "metadata.json").write_text(
                 json.dumps(metadata, ensure_ascii=False, allow_nan=False, indent=2),
