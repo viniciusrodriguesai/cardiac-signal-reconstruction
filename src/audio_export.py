@@ -55,3 +55,26 @@ def validate_audio_signal(
     if samples.size != SAMPLE_COUNT:
         raise ValueError("A série calibrada deve conter 2.500 amostras.")
     return samples
+
+
+def _validate_gain(gain: float) -> None:
+    """Exige um ganho real, positivo e finito."""
+    if not np.isfinite(gain) or gain <= 0:
+        raise ValueError("O ganho deve ser positivo e finito.")
+
+
+def quantize_pcm16(values: NDArray, gain: float) -> tuple[NDArray[np.int16], int]:
+    """Arredonda para o inteiro mais próximo, com empates para o par.
+
+    Retorna os códigos PCM e a quantidade de amostras alteradas pelo clipping.
+    """
+    samples = _real_vector(values)
+    _validate_gain(gain)
+    if gain > 1:
+        # Acima de ±65536 códigos, o resultado já estaria saturado.
+        # Limitar o operando evita overflow float64 sem mudar essa contagem.
+        safe_limit = 65_536 / gain
+        samples = np.clip(samples, -safe_limit, safe_limit)
+    rounded = np.rint(samples * gain)
+    clipped = np.clip(rounded, PCM_MIN, PCM_MAX)
+    return clipped.astype(np.int16), int(np.count_nonzero(rounded != clipped))
