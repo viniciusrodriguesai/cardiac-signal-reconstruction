@@ -132,27 +132,28 @@ independentes exigem commit Conventional Commits em inglês e push imediato.
 
 ## 7. Extração e amostragem das curvas
 
-- **Estado da execução atual:** parcial; a etapa não está concluída. Trajetórias
-  espaciais foram extraídas dos três painéis e as primitivas de interpolação e
-  reamostragem foram testadas em sintéticos. A leitura automática dos números
-  temporais não foi obtida, então não há duração nem série oficial em segundos.
+- **Estado:** concluída. Cada painel oficial tem 11 marcas temporais aceitas,
+  duração de 0,500 s e 2.500 amostras float64 a 5.000 Hz.
 - **Objetivo:** transformar pixels em amplitude e tempo para cada classe.
 - **Requisitos:** R09–R10, U07.
-- **Arquivos:** src/signal_extraction.py, tests/test_signal_extraction.py,
-  outputs/waveforms/ local, 07_signal_extraction.md.
-- **Algoritmos candidatos:** selecionar candidatos por coluna por continuidade,
-  centro do traço ou rastreamento clássico simples; interpolação linear como base.
+- **Arquivos:** `src/signal_extraction.py`, `src/decimal_recognition.py`,
+  `src/time_calibration.py`, `tests/test_signal_extraction.py`,
+  `tests/test_time_calibration.py` e `tests/time_calibration_experiments.py`.
+- **Método:** centros de faixas por coluna e caminho por continuidade.
+  Projeções da régua orientam a comparação com modelos de glifos. A projeção
+  da grade localiza marcadores, e múltiplas leituras validam a escala.
+  Interpolação linear preserva a unidade de amplitude e a extensão constante
+  nas extremidades é explícita, limitada a dois pixels e marcada por amostra.
 - **Teoria:** y cresce para baixo na imagem; mapear a(y)=k(y0−y), t(x)=t0+α(x−x0);
   amostragem uniforme, interpolação e aliasing; S pp. 124–127, 391, 405–420.
 - **Dependências:** curvas limpas e marcações temporais preservadas para calibração.
-- **Testes:** curvas sintéticas conhecidas, lacunas curtas/longas, picos múltiplos,
-  orientação, escala temporal, N e convenção de intervalo documentados.
-- **Critério ainda não satisfeito:** três séries finitas com unidade temporal
-  rastreável; incerteza identificada; malha de saída a 5.000 Hz. Não declarar
-  conclusão enquanto a calibração automática e os três resultados oficiais
-  não tiverem sido avaliados.
+- **Testes:** oráculos espaciais e temporais, OCR de decimais arbitrários,
+  rejeição de grade ou OCR inconsistentes, validação oficial dos três painéis
+  e checagem da duração, malha uniforme, finitude e amplitudes.
 - **Riscos:** VSD denso, máximos verticais quase sobrepostos, perda de ciclos por pixel.
-- **Entregáveis:** séries e plots locais, testes e relatório; sem prometer áudio perfeito.
+- **Entregáveis:** séries em `outputs/waveforms/`, gráficos e metadados em
+  `outputs/intermediate/time_calibration/` e
+  [relatório da Etapa 7](development_reports/07_signal_extraction.md).
 - **Domínio:** amplitude normalizada versus unidade física, duração e resolução efetiva.
 
 ## 8. Reconstrução e exportação dos áudios
