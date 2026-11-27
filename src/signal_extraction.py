@@ -203,8 +203,10 @@ def resample_signal(
         raise ValueError("Entradas devem ser finitas e times estritamente crescentes.")
     if not np.isfinite(duration) or duration <= 0 or not isinstance(sample_rate, int) or sample_rate <= 0:
         raise ValueError("duration e sample_rate devem ser positivos.")
-    if t[0] > 0 or t[-1] < duration - 1 / sample_rate:
-        raise ValueError("A série observada não cobre a malha [0, duration).")
     count = int(round(duration * sample_rate))
+    if count == 0:
+        raise ValueError("A duração não comporta uma amostra na taxa solicitada.")
     target = np.arange(count, dtype=np.float64) / sample_rate
+    if t[0] > target[0] or t[-1] < target[-1]:
+        raise ValueError("A série observada não cobre a malha [0, duration).")
     return target, np.interp(target, t, v).astype(np.float64)
