@@ -1,5 +1,8 @@
 """Converte as séries cardíacas calibradas em áudio PCM de 16 bits."""
 
+from dataclasses import dataclass
+from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 import struct
 from tempfile import NamedTemporaryFile
@@ -18,6 +21,17 @@ PCM_MAX = 32_767
 PEAK_FRACTION = 0.95
 CHANNELS = 1
 SAMPLE_WIDTH = 2
+
+
+@dataclass(frozen=True)
+class CalibratedAudio:
+    """Reúne amostras, instantes e proveniência local para a exportação."""
+
+    values: NDArray[np.float64]
+    times: NDArray[np.float64]
+    absolute_times: NDArray[np.float64]
+    boundary_held: NDArray[np.bool_]
+    source_sha256: str
 
 
 def _real_vector(values: NDArray) -> NDArray[np.float64]:
@@ -62,6 +76,39 @@ def validate_audio_signal(
     if samples.size != SAMPLE_COUNT:
         raise ValueError("A série calibrada deve conter 2.500 amostras.")
     return samples
+
+
+def load_calibrated_audio(path: Path, calibration: dict) -> CalibratedAudio:
+    """Lê o NPZ da Etapa 7 e confere sua identidade e malha com os metadados."""
+    if path.parent.name != calibration["signal"] or path.parent.name not in SIGNAL_NAMES:
+        raise ValueError("O painel do NPZ difere da identificação da calibração.")
+    raw = path.read_bytes()
+    with np.load(BytesIO(raw), allow_pickle=False) as data:
+        rate = data["sample_rate_hz"].item()
+        duration = data["duration_seconds"].item()
+        samples = validate_audio_signal(data["amplitude_pixels"], rate, duration)
+        times = data["time_relative_seconds"]
+        absolute_times = data["time_absolute_seconds"]
+        held = data["boundary_held"]
+
+    expected_times = np.arange(SAMPLE_COUNT, dtype=np.float64) / SAMPLE_RATE
+    axis = calibration["axis"]
+    start, end = axis["t0"], axis["t1"]
+    if (
+        any(array.shape != samples.shape or array.dtype != np.float64
+            for array in (times, absolute_times))
+        or not np.allclose(times, expected_times, rtol=0, atol=1e-12)
+        or not np.allclose(absolute_times, start + expected_times, rtol=0, atol=1e-12)
+        or not np.isclose(end - start, duration, rtol=0, atol=1e-12)
+        or calibration["sample_rate_hz"] != rate
+        or calibration["duration_seconds"] != duration
+        or calibration["sample_count"] != samples.size
+        or not np.isclose(calibration["last_sample_seconds_relative"], times[-1], rtol=0, atol=1e-12)
+        or held.shape != samples.shape or held.dtype != np.bool_
+        or np.flatnonzero(held).tolist() != calibration["boundary_hold_sample_indices"]
+    ):
+        raise ValueError(f"{path.parent.name}: a malha temporal difere da calibração.")
+    return CalibratedAudio(samples, times, absolute_times, held, sha256(raw).hexdigest())
 
 
 def _validate_gain(gain: float) -> None:
