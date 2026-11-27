@@ -1,6 +1,7 @@
 """Converte as séries cardíacas calibradas em áudio PCM de 16 bits."""
 
 from pathlib import Path
+import struct
 from tempfile import NamedTemporaryFile
 import wave
 
@@ -111,3 +112,33 @@ def export_wav(path: Path, codes: NDArray) -> None:
         finally:
             stream.close()
             temporary.unlink(missing_ok=True)
+
+
+def validate_wav(path: Path, expected: NDArray) -> tuple[NDArray[np.int16], dict]:
+    """Reabre o WAV da entrega, validando cabeçalho, bytes e cada amostra."""
+    pcm = _pcm_vector(expected)
+    block_size = CHANNELS * SAMPLE_WIDTH
+    data_size = SAMPLE_COUNT * block_size
+    header = struct.pack(
+        "<4sI4s4sIHHIIHH4sI", b"RIFF", 36 + data_size, b"WAVE", b"fmt ", 16,
+        1, CHANNELS, SAMPLE_RATE, SAMPLE_RATE * block_size, block_size,
+        8 * SAMPLE_WIDTH, b"data", data_size,
+    )
+    with path.open("rb") as stream:
+        if stream.read(len(header)) != header or stream.seek(0, 2) != len(header) + data_size:
+            raise ValueError(f"{path.name}: cabeçalho ou tamanho WAV incompatível.")
+        stream.seek(0)
+        with wave.open(stream, "rb") as reader:
+            channels, width, rate, count, compression, _ = reader.getparams()
+            payload = reader.readframes(count)
+    decoded = np.frombuffer(payload, dtype=np.int16).copy()
+    if not np.array_equal(decoded, pcm):
+        raise ValueError(f"{path.name}: amostras lidas diferem dos códigos quantizados.")
+    return decoded, {
+        "format": "RIFF/WAVE", "encoding": "PCM", "format_tag": 1, "compression": compression,
+        "byte_order": "little-endian", "channels": channels, "bytes_per_sample": width,
+        "bits_per_sample": 8 * width, "sample_rate_hz": rate, "frame_count": count,
+        "duration_seconds": count / rate, "byte_rate": rate * channels * width,
+        "header_bytes": len(header), "data_bytes": len(payload), "file_bytes": len(header) + len(payload),
+        "exact_pcm_match": True,
+    }
