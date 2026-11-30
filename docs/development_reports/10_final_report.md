@@ -10,7 +10,7 @@ A Etapa 10 consolidou o método e as evidências experimentais em documentos aca
 
 O enunciado local foi lido nas duas páginas, com conferência visual. O artigo de Božo Tomas, Darko Zelenika, Željko Rončević e Antonija Krtalić foi consultado nas quatro páginas, com Figura 1 na p. 35. O artigo foi publicado nos anais da terceira conferência CONTENT em 2011, pp. 34–37 e ISBN 978-1-61208-157-1. O PDF e o [registro editorial](https://www.thinkmind.org/library/CONTENT/CONTENT_2011/content_2011_2_30_60024.html) não informam DOI do artigo. O DOI visível na bibliografia do PDF pertence à referência [8] do artigo.
 
-Os slides identificam Leonardo Vidal Batista. Foram priorizadas as páginas físicas de amostragem e quantização (124–127), estrutura e correlação espacial (191–199), Gaussiano (201–205), Sobel (223–230), correlação não normalizada e convolução (273–294) e as passagens de amostragem e aliasing (405–427). O curso da matrícula e os nomes completos da equipe ficaram para confirmação. Para as operações computacionais, a bibliografia inclui NumPy, Pillow e `wave` do Python.
+Os slides identificam Leonardo Vidal Batista. Foram priorizadas as páginas físicas de amostragem e quantização (124–127), estrutura e correlação espacial (191–199), Gaussiano (201–205), Sobel (223–230), correlação não normalizada e convolução (273–294) e as passagens de amostragem e aliasing (405–427). O curso foi confirmado como Ciência de Dados e Inteligência Artificial (CDIA), UFPB. Vinícius Mangueira Trajano Rodrigues informou seu nome completo; a composição integral da equipe e o registro de inscrição não foram confirmados. Para as operações computacionais, a bibliografia inclui NumPy, Pillow e `wave` do Python.
 
 Os nove relatórios de desenvolvimento foram usados como fontes internas de rastreabilidade, juntamente com `AGENTS.md`, `README.md`, a matriz, o plano de implementação, o plano de validação e o código definitivo. A revisão usou `metadata.json`, `audio_metrics.json`, o manifesto da Etapa 9, o inventário inicial e os intermediários reais de correlação, limpeza, filtragem, tempo, trajetória e PCM.
 
@@ -53,11 +53,34 @@ A Etapa 9 mediu duas execuções limpas de 100,076 s e 102,128 s no pipeline e r
 
 ## 5. Entregáveis e requisitos
 
-`outputs/final_report/` reúne `Relatorio_Tecnico_PDI.pdf`, `Relatorio_Tecnico_PDI.docx`, as figuras, instruções de reprodução, `Guia_de_Defesa_PDI.pdf` (5 páginas e 48 perguntas), `Roteiro_Apresentacao.md` (6, 10 ou 15 minutos) e `Avaliacao_Auditiva.md`. O ensaio da apresentação pode rodar `main.py` em paralelo enquanto a equipe mostra saídas anteriores identificadas como tais. O formulário de escuta traz condições de reprodução, campos individuais e comparação com volume constante. R16 permanece parcial até a escuta humana real.
+`outputs/final_report/` reúne `Relatorio_Tecnico_PDI.pdf`, `Relatorio_Tecnico_PDI.docx`, as figuras, instruções de reprodução, `Guia_de_Defesa_PDI.pdf` (5 páginas e 48 perguntas), `Roteiro_Apresentacao.md` (6, 10 ou 15 minutos) e `Avaliacao_Auditiva.md`. O ensaio da apresentação pode rodar `main.py` em paralelo enquanto a equipe mostra saídas anteriores identificadas como tais. O formulário de escuta traz condições de reprodução, campos individuais e comparação com volume constante. A escuta humana foi registrada em 30/11/2026, conforme a seção 5.1. A integração ao PDF e ao DOCX locais ainda está pendente.
 
 `outputs/entrega_final/` reúne PDF preliminar, código-fonte, instruções e os três WAVs individuais. O ZIP opcional tem o mesmo conteúdo. A entrada original distribui-se pelo canal do professor e deve ser posicionada em `codigo_fonte/data/raw/Figure1.png`. Os anexos de correlação também permanecem locais e têm caminhos indicados nas instruções. A entrega foi preparada localmente e depende de revisão acadêmica final e submissão pela equipe. Os materiais oficiais, seus derivados e os resultados ficam fora do Git.
 
-A [matriz](../requirements.md) registra o estado de cada requisito. R01–R12 têm validação técnica no escopo oficial. R13 e R17 têm entregáveis preparados, R14, R15 e R21 têm evidência no relatório preliminar e R16 reúne a comparação de ondas, espectro e energia, aguardando escuta humana. R18 depende da confirmação da composição e do registro de inscrição. R19, R20 e R22 envolvem a apresentação, a impressão, o envio e o comparecimento da equipe. R23 registra o prazo oficial e aguarda comprovação de cumprimento.
+A [matriz](../requirements.md) registra o estado de cada requisito. R01–R12 têm validação técnica no escopo oficial. R13 e R17 têm entregáveis preparados, R14, R15 e R21 têm evidência no relatório preliminar e R16 reúne a comparação de ondas, espectro e energia, com escuta humana registrada na seção 5.1, aguardando incorporação ao relatório acadêmico local. R18 depende da confirmação da composição e do registro de inscrição. R19, R20 e R22 envolvem a apresentação, a impressão, o envio e o comparecimento da equipe. R23 registra o prazo oficial e aguarda comprovação de cumprimento.
+
+### 5.1 Registro da avaliação auditiva humana — 30/11/2026
+
+**Avaliador:** Vinícius Mangueira Trajano Rodrigues — Ciência de Dados e Inteligência Artificial (CDIA), Centro de Informática, Universidade Federal da Paraíba (UFPB).
+
+| Critério | Resposta do avaliador |
+|---|---|
+| Reprodução normal dos três áudios | Sim |
+| Percepção das batidas cardíacas | Sim |
+| Diferenças sonoras entre os três sinais | Parcialmente |
+| Ruídos ou distorções indesejadas percebidos | Não |
+| Sinal de maior intensidade aparente | Não foi possível distinguir |
+| Observação livre | Diferenças mínimas, quase nenhuma |
+
+**Texto para inclusão na seção de resultados e discussão do relatório acadêmico:**
+
+A avaliação auditiva qualitativa foi realizada por Vinícius Mangueira Trajano Rodrigues mediante a reprodução dos arquivos normal.wav, still.wav e vsd.wav. Os três arquivos foram reproduzidos normalmente, com percepção das batidas cardíacas. O avaliador não identificou ruídos ou distorções indesejadas. As diferenças sonoras entre os sinais foram percebidas apenas parcialmente, sendo descritas como mínimas, e não foi possível identificar qual apresentava maior intensidade sonora aparente.
+
+A observação demonstra que os sinais reconstruídos foram audíveis para o avaliador, mas indica limitações na diferenciação perceptiva entre as três condições. Trata-se de uma avaliação subjetiva de um único avaliador; não foi informado o equipamento de reprodução, o nível de volume ou a realização de escuta cega. Não se estabelece fidelidade à gravação original, ausência objetiva de distorção nem validade clínica ou diagnóstica.
+
+**Dados confirmados para a capa:** Universidade Federal da Paraíba; Centro de Informática; Bacharelado em Ciência de Dados e Inteligência Artificial; Vinícius Mangueira Trajano Rodrigues; Introdução ao Processamento Digital de Imagens; período 2026.2; João Pessoa – PB; 2026. Não presumir que o autor informado seja o único integrante.
+
+Este registro foi incorporado à documentação versionada. Os arquivos acadêmicos PDF e DOCX, o formulário e o pacote de entrega permanecem locais e ainda devem receber a atualização, com conferência de paginação e sumário.
 
 ## 6. Histórico do Git
 
@@ -70,6 +93,6 @@ O hash do presente relatório é informado no encerramento, a partir da revisão
 
 ## 7. Encerramento acadêmico e defesa
 
-Confirmar nomes completos e curso. Confirmar a situação da inscrição do grupo prevista para 16/11/2026, data e duração da apresentação, horário da primeira aula e canal de submissão. Registrar uma escuta efetiva pelo procedimento do formulário e integrar o resultado ao PDF e à matriz. Retirar a indicação de versão preliminar após nova conferência, imprimir em A4, concluir a submissão e comparecer à apresentação.
+O nome de Vinícius Mangueira Trajano Rodrigues, o curso e a escuta humana foram registrados. Confirmar a composição integral e a situação da inscrição do grupo prevista para 16/11/2026, data e duração da apresentação, horário da primeira aula e canal de submissão. Integrar o registro da seção 5.1 ao PDF, DOCX e formulário locais. Retirar a indicação de versão preliminar após nova conferência, imprimir em A4, concluir a submissão e comparecer à apresentação.
 
 Para a defesa, cada pessoa deve ser capaz de calcular a correlação na borda, explicar a dependência da fonte do OCR, derivar 2.500 frames com último instante em 0,4998 s e justificar a diferença entre distância ao raster, erro de PCM e fidelidade frente à gravação original.
