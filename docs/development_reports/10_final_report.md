@@ -16,7 +16,7 @@ Os nove relatórios de desenvolvimento foram usados como fontes internas de rast
 
 ## 3. Relatório acadêmico e revisão
 
-O relatório acadêmico local em `outputs/final_report/` contém capa, resumo com palavras-chave, sumário, introdução, materiais e métodos, resultados, discussão, conclusão e referências. A capa identifica a versão preliminar. O relatório tem **25 páginas A4**, 14 figuras, 11 tabelas, 14 equações numeradas e seis referências bibliográficas. O corpo em Times New Roman 12, alinhamento justificado, 1,5 entre linhas, margens de 3 cm à esquerda e acima e 2 cm à direita e abaixo segue convenções acadêmicas adotadas pela equipe. A especificação exige estrutura e evidências, sem indicar ABNT obrigatória.
+O relatório acadêmico local em `outputs/final_report/` contém capa, resumo com palavras-chave, sumário, introdução, materiais e métodos, resultados, discussão, conclusão e referências. A capa final traz o brasão oficial da UFPB, os dados acadêmicos confirmados e somente o nome autorizado para a capa. O relatório tem **25 páginas A4**, 14 figuras, 11 tabelas, 14 equações numeradas e seis referências bibliográficas. O corpo em Times New Roman 12, alinhamento justificado, 1,5 entre linhas, margens de 3 cm à esquerda e acima e 2 cm à direita e abaixo segue convenções acadêmicas adotadas pela equipe. A especificação exige estrutura e evidências, sem indicar ABNT obrigatória.
 
 | Elementos | Seleção e motivo |
 |---|---|
@@ -53,11 +53,11 @@ A Etapa 9 mediu duas execuções limpas de 100,076 s e 102,128 s no pipeline e r
 
 ## 5. Entregáveis e requisitos
 
-`outputs/final_report/` reúne `Relatorio_Tecnico_PDI.pdf`, `Relatorio_Tecnico_PDI.docx`, as figuras, instruções de reprodução, `Guia_de_Defesa_PDI.pdf` (5 páginas e 48 perguntas), `Roteiro_Apresentacao.md` (6, 10 ou 15 minutos) e `Avaliacao_Auditiva.md`. O ensaio da apresentação pode rodar `main.py` em paralelo enquanto a equipe mostra saídas anteriores identificadas como tais. O formulário de escuta traz condições de reprodução, campos individuais e comparação com volume constante. A escuta humana foi registrada em 30/11/2026, conforme a seção 5.1. A integração ao PDF e ao DOCX locais ainda está pendente.
+`outputs/final_report/` reúne `Relatorio_Tecnico_PDI.pdf`, `Relatorio_Tecnico_PDI.docx`, as figuras, instruções de reprodução, `Guia_de_Defesa_PDI.pdf` (5 páginas e 48 perguntas), `Roteiro_Apresentacao.md` (6, 10 ou 15 minutos) e `Avaliacao_Auditiva.md`. O ensaio da apresentação pode rodar `main.py` em paralelo enquanto a equipe mostra saídas anteriores identificadas como tais. O registro da escuta informado pelo avaliador foi incorporado ao PDF, ao DOCX e ao arquivo Markdown local em 30/11/2026, conforme a seção 5.1.
 
-`outputs/entrega_final/` reúne PDF preliminar, código-fonte, instruções e os três WAVs individuais. O ZIP opcional tem o mesmo conteúdo. A entrada original distribui-se pelo canal do professor e deve ser posicionada em `codigo_fonte/data/raw/Figure1.png`. Os anexos de correlação também permanecem locais e têm caminhos indicados nas instruções. A entrega foi preparada localmente e depende de revisão acadêmica final e submissão pela equipe. Os materiais oficiais, seus derivados e os resultados ficam fora do Git.
+`outputs/entrega_final/` reúne o PDF final, código-fonte, instruções e os três WAVs individuais. O ZIP opcional tem o mesmo conteúdo. A entrada original distribui-se pelo canal do professor e deve ser posicionada em `codigo_fonte/data/raw/Figure1.png`. Os anexos de correlação também permanecem locais e têm caminhos indicados nas instruções. A entrega foi preparada localmente e depende de submissão pela equipe. Os materiais oficiais, seus derivados e os resultados ficam fora do Git.
 
-A [matriz](../requirements.md) registra o estado de cada requisito. R01–R12 têm validação técnica no escopo oficial. R13 e R17 têm entregáveis preparados, R14, R15 e R21 têm evidência no relatório preliminar e R16 reúne a comparação de ondas, espectro e energia, com escuta humana registrada na seção 5.1, aguardando incorporação ao relatório acadêmico local. R18 depende da confirmação da composição e do registro de inscrição. R19, R20 e R22 envolvem a apresentação, a impressão, o envio e o comparecimento da equipe. R23 registra o prazo oficial e aguarda comprovação de cumprimento.
+A [matriz](../requirements.md) registra o estado de cada requisito. R01–R12 têm validação técnica no escopo oficial. R13 e R17 têm entregáveis preparados; R14, R15 e R21 têm evidência no relatório final local. R16 reúne a comparação de ondas, espectro e energia e a escuta humana registrada na seção 5.1, incorporada ao relatório acadêmico local. R18 depende do registro de inscrição da equipe. R19, R20 e R22 envolvem a apresentação, a impressão, o envio e o comparecimento da equipe. R23 registra o prazo oficial e aguarda comprovação de cumprimento.
 
 ### 5.1 Registro da avaliação auditiva humana — 30/11/2026
 
@@ -70,17 +70,17 @@ A [matriz](../requirements.md) registra o estado de cada requisito. R01–R12 t�
 | Diferenças sonoras entre os três sinais | Parcialmente |
 | Ruídos ou distorções indesejadas percebidos | Não |
 | Sinal de maior intensidade aparente | Não foi possível distinguir |
-| Observação livre | Diferenças mínimas, quase nenhuma |
+| Observação livre | Poucas observações adicionais |
 
 **Texto para inclusão na seção de resultados e discussão do relatório acadêmico:**
 
-A avaliação auditiva qualitativa foi realizada por Vinícius Mangueira Trajano Rodrigues mediante a reprodução dos arquivos normal.wav, still.wav e vsd.wav. Os três arquivos foram reproduzidos normalmente, com percepção das batidas cardíacas. O avaliador não identificou ruídos ou distorções indesejadas. As diferenças sonoras entre os sinais foram percebidas apenas parcialmente, sendo descritas como mínimas, e não foi possível identificar qual apresentava maior intensidade sonora aparente.
+A avaliação auditiva qualitativa foi relatada por Vinícius Mangueira Trajano Rodrigues após escutar os arquivos normal.wav, still.wav e vsd.wav. Os três arquivos tocaram normalmente, com percepção dos batimentos cardíacos. O avaliador não identificou ruídos ou distorções indesejadas. As diferenças sonoras entre os sinais foram percebidas parcialmente; ele não conseguiu distinguir qual apresentava maior intensidade e teve poucas observações adicionais.
 
 A observação demonstra que os sinais reconstruídos foram audíveis para o avaliador, mas indica limitações na diferenciação perceptiva entre as três condições. Trata-se de uma avaliação subjetiva de um único avaliador; não foi informado o equipamento de reprodução, o nível de volume ou a realização de escuta cega. Não se estabelece fidelidade à gravação original, ausência objetiva de distorção nem validade clínica ou diagnóstica.
 
-**Dados confirmados para a capa:** Universidade Federal da Paraíba; Centro de Informática; Bacharelado em Ciência de Dados e Inteligência Artificial; Vinícius Mangueira Trajano Rodrigues; Introdução ao Processamento Digital de Imagens; período 2026.2; João Pessoa – PB; 2026. Não presumir que o autor informado seja o único integrante.
+**Dados confirmados para a capa:** Universidade Federal da Paraíba; Centro de Informática; Curso de Ciência de Dados e Inteligência Artificial; Vinícius Mangueira Trajano Rodrigues; Introdução ao Processamento Digital de Imagens; professor Leonardo Vidal Batista; período 2026.2; João Pessoa – PB; 2026. O usuário confirmou somente Vinícius para a capa.
 
-Este registro foi incorporado à documentação versionada. Os arquivos acadêmicos PDF e DOCX, o formulário e o pacote de entrega permanecem locais e ainda devem receber a atualização, com conferência de paginação e sumário.
+Este registro foi incorporado à documentação versionada e aos arquivos acadêmicos locais. A data e hora exatas da escuta, o dispositivo e o ambiente não foram informados; o registro local indica essas lacunas sem supor detalhes.
 
 ## 6. Histórico do Git
 
@@ -88,11 +88,21 @@ Este registro foi incorporado à documentação versionada. Os arquivos acadêmi
 |---|---|---|
 | `272d1dd412237e85d3eb3e9d0c524a2a14621ae6` | Matriz anterior | Base de trabalho em `main`, igual a `origin/main` no início. |
 | `e971736b89965ba30b7a6919488e7fc23f7418e4` | `docs/requirements.md` | Atualização de rastreabilidade. Diff, staging seletivo e push confirmado em origin/main. |
+| `f0b346c` | `docs/requirements.md` | Escuta humana e estado do relatório final registrados; commit local integrado ao remoto por `4d9e5d1`. |
+| `b9deb39` | Este relatório | Dados acadêmicos e escuta registrados em atualização recebida de `origin/main` e preservada na integração. |
 
 O hash do presente relatório é informado no encerramento, a partir da revisão final do Git.
 
 ## 7. Encerramento acadêmico e defesa
 
-O nome de Vinícius Mangueira Trajano Rodrigues, o curso e a escuta humana foram registrados. Confirmar a composição integral e a situação da inscrição do grupo prevista para 16/11/2026, data e duração da apresentação, horário da primeira aula e canal de submissão. Integrar o registro da seção 5.1 ao PDF, DOCX e formulário locais. Retirar a indicação de versão preliminar após nova conferência, imprimir em A4, concluir a submissão e comparecer à apresentação.
+O nome de Vinícius Mangueira Trajano Rodrigues, o curso e a escuta humana foram registrados. O PDF, o DOCX e o pacote local foram atualizados, e a indicação de versão preliminar foi retirada. Confirmar a situação da inscrição prevista para 16/11/2026, data e duração da apresentação, horário da primeira aula e canal de submissão; imprimir em A4, concluir a submissão e comparecer à apresentação.
 
 Para a defesa, cada pessoa deve ser capaz de calcular a correlação na borda, explicar a dependência da fonte do OCR, derivar 2.500 frames com último instante em 0,4998 s e justificar a diferença entre distância ao raster, erro de PCM e fidelidade frente à gravação original.
+
+## 8. Atualização local do documento final
+
+Em 30/11/2026, `outputs/final_report/reproducao/relatorio.txt`, `gerar_docx.py` e `gerar_html.py` foram atualizados para manter capa, escuta e rodapés nas próximas gerações. A capa usa uma imagem do brasão hospedada pela [UFPB](https://www.ce.ufpb.br/ufpb/image-base/brasao-ufpb-2025.png/view), centralizada e dimensionada apenas pela largura. A fonte formal do documento é Times New Roman. O registro da escuta também foi salvo em `outputs/final_report/Avaliacao_Auditiva.md`. Esses arquivos e os entregáveis permanecem ignorados pelo Git conforme a política de materiais e saídas do projeto.
+
+O DOCX foi gerado com a cópia Python do runtime de documentos e `gerar_docx.py`; o PDF foi impresso localmente pelo Chromium com `gerar_html.py`. O Microsoft Word exportou o DOCX para PDF de revisão. A primeira exportação do DOCX desta atualização tinha 28 páginas por continuações curtas nas seções 2.1, 3.8 e referências. A redução de espaço em tabelas, o espaçamento simples das referências e a redação mais concisa da avaliação eliminaram essas continuações. A exportação final do Word e o PDF de entrega têm 25 páginas A4 cada. O sumário indica a avaliação na página 22 e a conclusão na página 25, em ambos.
+
+O Poppler renderizou as 25 páginas de cada formato para inspeção visual. A capa, o resumo, o sumário, a avaliação na página 22 e a conclusão foram ampliados e conferidos. Não foram observados cortes, sobreposições nem a marca de versão preliminar. A contagem da fonte permaneceu em 14 figuras, 11 tabelas e 14 equações. `empacotar.py` atualizou a cópia do PDF e o ZIP em `outputs/entrega_final/`, extraiu e verificou 39 entradas, incluindo 34 arquivos de código e suporte. O SHA-256 do ZIP atualizado é `9697d30c2e2478b8833b08241bbd33c8c6ec70834e682d5c54cb50e5d398a254`. Não houve alteração no programa de reconstrução nem nova execução da suíte de 242 testes nesta revisão documental.
