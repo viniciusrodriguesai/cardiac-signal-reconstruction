@@ -1,10 +1,14 @@
-# Reconstrução de sinais cardíacos a partir de imagem
+# Cardiac Signal Reconstruction from Images
 
-Trabalho de Processamento Digital de Imagens, UFPB 2026.2, professor Leonardo. O programa reconstrói aproximadamente os traçados Normal, Still e VSD da `Figure1.png` e gera um WAV mono PCM de 16 bits a 5.000 Hz para cada painel.
+Digital Image Processing project, UFPB 2026.2, taught by Professor Leonardo. The program approximately reconstructs the Normal, Still, and VSD traces from `Figure1.png` and generates a 16-bit mono PCM WAV at 5,000 Hz for each panel.
 
-## Instalação no Windows
+## Technologies and methods
 
-Use Python 3.11 e acesso ao repositório privado. Execute no PowerShell:
+Python 3.11, NumPy, OpenCV, Pillow, Matplotlib, and pytest, using classical digital image processing: segmentation, spatial correlation, Gaussian and median filtering, font-template OCR, time calibration, curve tracking, and PCM audio export.
+
+## Installation on Windows
+
+Use Python 3.11. Run in PowerShell:
 
 ```powershell
 git clone https://github.com/viniciusrodriguesai/cardiac-signal-reconstruction.git
@@ -14,52 +18,52 @@ py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip check
 ```
 
-As versões diretas foram fixadas em `requirements.txt`. NumPy suporta máscaras, coordenadas e séries. OpenCV calcula componentes conexos, conversão de cor e transformação de glifos. Pillow lê imagens e rasteriza fontes. Matplotlib gera as figuras. Pytest executa a suíte. A biblioteca padrão `wave` gerencia o PCM.
+Direct dependency versions are pinned in `requirements.txt`. NumPy supports masks, coordinates, and series. OpenCV computes connected components, color conversion, and glyph transforms. Pillow reads images and rasterizes fonts. Matplotlib generates the figures. Pytest runs the test suite. The standard `wave` library manages PCM.
 
-### Materiais locais
+### Local materials
 
-| Caminho | Uso |
+| Path | Use |
 |---|---|
-| `data/raw/Figure1.png` | Entrada obrigatória para reconstruir os três sinais. Use o PNG original fornecido pelo professor. |
-| `data/test_images/Shapes.png` e `data/test_images/testpat.1k.color2.tif` | Anexos do ensaio experimental da correlação, extraídos localmente de `Imagens.rar`. |
-| `docs/references/Especificacao_do_Trabalho_Pratico.pdf`, `Imagens.rar`, `PDI2026.2.pdf` e `content_2011_2_30_60024.pdf` | Especificação, anexos, aulas e artigo para consulta. |
+| `data/raw/Figure1.png` | Required input to reconstruct the three signals. Use the original PNG provided by the professor. |
+| `data/test_images/Shapes.png` and `data/test_images/testpat.1k.color2.tif` | Attachments for the experimental correlation trial, extracted locally from `Imagens.rar`. |
+| `docs/references/Especificacao_do_Trabalho_Pratico.pdf`, `Imagens.rar`, `PDI2026.2.pdf`, and `content_2011_2_10_60824.pdf` | Assignment specification, attachments, lectures, and paper for reference. |
 
-Os links para os materiais estão na [matriz de requisitos](docs/requirements.md), e os sete hashes estão no [relatório da Etapa 1](docs/development_reports/01_project_setup.md). Os originais e as saídas são locais e ignorados pelo Git.
+Links to the materials are in the [requirements matrix](docs/requirements.md), and the seven hashes are in the [stage 1 report](docs/development_reports/01_project_setup.md). The originals and outputs are local and ignored by Git.
 
-## Gerar os três WAVs
+## Generating the three WAVs
 
-Na raiz do projeto:
+From the project root:
 
 ```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
-O comando lê `data/raw/Figure1.png` e grava `outputs/audio/normal.wav`, `still.wav` e `vsd.wav`. Cada arquivo tem 2.500 frames, duração de 0,500 s e 5.044 bytes. O programa apresenta o progresso e finaliza com código de erro se a reconstrução não puder ser verificada.
+The command reads `data/raw/Figure1.png` and writes `outputs/audio/normal.wav`, `still.wav`, and `vsd.wav`. Each file has 2,500 frames, a duration of 0.500 s, and 5,044 bytes. The program reports progress and exits with an error code if the reconstruction cannot be verified.
 
 ```powershell
 .\.venv\Scripts\python.exe main.py --input data/raw/Figure1.png --output outputs/ensaio
-.\.venv\Scripts\python.exe main.py --font 'C:\caminho\LiberationSans-Regular.ttf'
+.\.venv\Scripts\python.exe main.py --font 'C:\path\LiberationSans-Regular.ttf'
 ```
 
-O OCR usa modelos de caracteres da fonte disponível. A busca padrão tenta Arial, Liberation Sans e a fonte embutida no Pillow. Em Windows, Arial e Liberation Sans 2.1.5 reconheceram os 33 rótulos. Em um ensaio com a fonte embutida, o Normal falhou e o Still teve um rótulo sem confirmação. Se houver falha de OCR, informe o caminho completo de uma das fontes que funcionaram. As fontes são locais. [Licença da Liberation Sans](https://github.com/liberationfonts/liberation-fonts/blob/main/LICENSE)
+OCR uses character templates from the available font. The default search tries Arial, Liberation Sans, and Pillow's embedded font. On Windows, Arial and Liberation Sans 2.1.5 recognized all 33 labels. In a trial with the embedded font, Normal failed and Still had one unconfirmed label. If OCR fails, provide the full path to one of the fonts that worked. Fonts are local. [Liberation Sans license](https://github.com/liberationfonts/liberation-fonts/blob/main/LICENSE)
 
-## Como o processamento funciona
+## How the processing works
 
-| Módulo | Responsabilidade |
+| Module | Responsibility |
 |---|---|
-| `main.py` e `src/pipeline.py` | Interface de linha de comando, integração, registros e publicação das saídas verificadas. |
-| `segmentation.py` e `preprocessing.py` | Detectam os três painéis, separam curva, grade, eixos e anotações, preservam a régua RGB. |
-| `correlation.py` e `filtering.py` | Correlação espacial float64 com quatro laços e zero padding. Gaussiano leve e Sobel verificam a estrutura da máscara limpa. |
-| `decimal_recognition.py` e `time_calibration.py` | Reconhecem decimais por modelos de fonte e associam rótulos a uma grade regular. |
-| `signal_extraction.py` | Rastreia as bandas da curva, inverte y para amplitude relativa e interpola na malha temporal. |
-| `audio_export.py` | Calcula o ganho compartilhado, quantiza, grava PCM e verifica cabeçalhos e amostras. |
-| `validation_figures.py`, `audio_analysis.py` e `audio_preview.py` | Geram figuras, comparam os WAVs relidos e criam prévias de escuta. |
+| `main.py` and `src/pipeline.py` | Command-line interface, integration, logging, and publication of the outputs. |
+| `segmentation.py` and `preprocessing.py` | Detect the three panels and separate curve, grid, axes, and annotations. |
+| `correlation.py` and `filtering.py` | float64 spatial correlation with four loops and zero padding. Gaussian and median filters. |
+| `decimal_recognition.py` and `time_calibration.py` | Recognize decimals using font templates and associate them with the times. |
+| `signal_extraction.py` | Tracks the curve bands, inverts y into relative amplitude, and interpolates at 5,000 Hz. |
+| `audio_export.py` | Computes the shared gain, quantizes, writes PCM, and verifies headers and samples. |
+| `validation_figures.py`, `audio_analysis.py`, and `audio_preview.py` | Generate figures, compare the re-read WAVs, and assemble a listening preview. |
 
-O pipeline calcula cada saída a partir da imagem e grava primeiro em uma área temporária. Ele publica os três WAVs como conjunto após a validação. Os scripts de experimentos em `tests/` ficam disponíveis para auditorias.
+The pipeline computes each output from the image and writes first to a temporary area. It publishes only the complete set after internal checks. Errors produce a nonzero code and remove temporary files. A single-panel execution is not supported.
 
-## Evidências, comparação e escuta
+## Evidence, comparison, and listening
 
-A execução salva `outputs/intermediate/integrated_validation/`. A pasta inclui `original.png`, `detected_rois.png`, `processing_overview.png`, `masks_and_filters.png`, `time_calibration.png` e `metadata.json`. Cada subpasta de painel contém o recorte RGB, a régua, a imagem limpa, as máscaras, respostas dos filtros, trajetória, série reamostrada e códigos PCM. Em uma nova execução, a evidência integrada corresponde à execução mais recente. Use `--output` para manter ensaios em pastas diferentes.
+The run saves `outputs/intermediate/integrated_validation/`. The folder includes `original.png`, `detected_panels.png`, one `*_curve.png` per panel, `figure1_reconstructed.png`, `validation_summary.json`, and `validation_summary.md`. These files show the detection, the extracted curves, and the overlay.
 
 ```powershell
 .\.venv\Scripts\python.exe -m src.audio_analysis
@@ -67,9 +71,9 @@ A execução salva `outputs/intermediate/integrated_validation/`. A pasta inclui
 Invoke-Item .\outputs\audio_preview\comparison_preview.wav
 ```
 
-A análise acrescenta `audio_metrics.json`, `audio_metrics.csv` e `energy_comparison.png`. A prévia reproduz Normal, Still e VSD nessa ordem, com três cópias idênticas de cada trecho, 250 ms de silêncio entre repetições e 750 ms entre sinais. O volume do reprodutor deve ser o mesmo para os três trechos. Registre a posição aproximada dos eventos, a energia percebida entre eles e quão contínuo ou interrompido cada trecho parece.
+The analysis adds `audio_metrics.json`, `audio_metrics.csv`, and `energy_comparison.png`. The preview plays Normal, Still, and VSD with 0.25 s of silence between them. Listening confirmed that the three sounds are audible. The quantitative and perceptual details are in the [audio analysis](docs/development_reports/08_audio_analysis.md) and the [listening report](docs/development_reports/09_audio_listening.md).
 
-## Testes e resultados
+## Tests and results
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest -v
@@ -77,8 +81,8 @@ A análise acrescenta `audio_metrics.json`, `audio_metrics.csv` e `energy_compar
 .\.venv\Scripts\python.exe -m compileall -q src tests main.py
 ```
 
-A suíte contém 242 casos. No ambiente principal, todos passaram. No clone limpo com os anexos, 241 passaram e o ensaio histórico de exportação foi ignorado por exigir os NPZ e metadados da Etapa 7. Os novos testes integrados geram suas próprias séries desde a imagem e usam diretórios temporários.
+The suite contains 242 cases. In the main environment, all of them passed. In the clean clone with the attachments, 241 passed and one skipped because `outputs/` was absent. See the [final report](docs/development_reports/11_final_validation.md).
 
-Duas execuções limpas produziram os mesmos três WAVs, byte a byte. As séries e os 7.500 códigos PCM coincidiram com a referência da Etapa 8, com zero saturação. Os requisitos técnicos R01–R12 foram verificados para a figura oficial. O estado individual de cada requisito está na [matriz](docs/requirements.md).
+Two clean runs produced the same three WAVs, byte for byte. The series and the 7,500 PCM codes were reproduced. The maximum absolute differences between the reproduced and reference series were 0.0, and the codes matched exactly.
 
-As amplitudes são relativas ao raster e expressas em pixels. A linha central de uma banda espessa pode atenuar picos quase verticais, especialmente no VSD. A interpolação de cerca de 670 colunas por janela de meio segundo produz uma malha de áudio uniforme, com resolução de origem limitada pelo raster. A gravação original é indisponível para comparação direta. A aplicação destina-se ao trabalho de PDI, sem finalidade diagnóstica. A escuta humana, o relatório final e a entrega acadêmica permanecem pendentes. [Relatório da Etapa 9](docs/development_reports/09_integrated_validation.md)
+The main limitations are the absence of the original signal and a reference curve, local materials, 8-bit input resolution, and reliance on a supported font for OCR. The reconstruction is approximate and does not establish clinical or acoustic fidelity.
